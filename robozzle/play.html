@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RoboZZle — play</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful toy-robot puzzle, precise like a circuit board
+   IDEA: a handheld puzzle console: dark board housing, glowing tiles, program cartridge below
+   PICTURE: the live board with a little rover robot and stars
+   COLOUR and TYPE: ink-navy housing, tile red/green/blue, amber stars; Chakra Petch + Inter
+   LAYOUT: board left / program right on wide, stacked below 900px */
+:root{color-scheme:light dark;--bg:light-dark(#e9edf5,#0b0f1a);--ink:light-dark(#141a2a,#e6ebf5);--mut:light-dark(#5a6478,#8d97ad);--card:light-dark(#fff,#141b2c);--line:light-dark(#d3d9e6,#263049);--hous:#121829;--r:#e0433a;--g:#2fae5c;--b:#3a6fe0;--star:#ffc531;--acc:#ffc531}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Chakra Petch",Inter,sans-serif;margin:0;line-height:1.05}
+button,select,input,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600}
+button:hover{border-color:var(--mut)}button:focus-visible,select:focus-visible,input:focus-visible,.slot:focus-visible,.cell:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+select,input[type=text],input[type=number]{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 10px;font-size:16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.top{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:16px max(4vw,14px) 6px;max-width:1280px;margin:0 auto}
+.top h1{font-size:34px;letter-spacing:.5px}.top h1 b{color:var(--r)}.top h1 i{color:var(--g);font-style:normal}.top h1 u{color:var(--b);text-decoration:none}
+.top .sp{flex:1}.nav{display:flex;gap:8px;flex-wrap:wrap}.top select{max-width:260px}@media(max-width:600px){.nav{width:100%}.nav select{flex:1;max-width:none}}
+.wrap{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px;padding:10px max(4vw,14px) 40px;max-width:1280px;margin:0 auto}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.hous{align-self:start;background:var(--hous);border-radius:22px;padding:14px;box-shadow:0 18px 40px -18px #0009,inset 0 1px 0 #ffffff14;color:#e6ebf5}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.bar .nm{font-family:"Chakra Petch";font-size:20px;flex:1}.bar .st{font-size:14px;color:#aab3c8}
+.board{position:relative;display:grid;gap:3px;background:#0a0e19;border-radius:12px;padding:6px;user-select:none}
+.cell{aspect-ratio:1;border-radius:4px;position:relative;display:grid;place-items:center}
+.cell.v{background:#141b2e}.cell.r{background:linear-gradient(160deg,#f2665e,var(--r))}.cell.g{background:linear-gradient(160deg,#4fd07d,var(--g))}.cell.b{background:linear-gradient(160deg,#6592f5,var(--b))}
+.cell.r,.cell.g,.cell.b{box-shadow:inset 0 -3px 0 #0003,inset 0 1px 0 #fff4}
+.cell svg.star{width:72%;height:72%;filter:drop-shadow(0 1px 1px #0008)}
+.edit .cell{cursor:crosshair}
+.robot{position:absolute;left:0;top:0;pointer-events:none;transition:transform .22s ease}
+.robot svg{width:100%;height:100%;transition:transform .22s ease;filter:drop-shadow(0 3px 2px #000a)}
+.msg{margin-top:10px;min-height:28px;font-weight:600;font-size:15px}.msg.win{color:#6ee79a}.msg.fail{color:#ff8a80}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.ctl button{background:#1d2540;border-color:#2d3758;color:#e6ebf5}.ctl button.pri{background:var(--acc);color:#1a1300;border-color:var(--acc)}
+.ctl label{font-size:14px;color:#aab3c8;display:flex;gap:8px;align-items:center}.ctl input[type=range]{width:110px;accent-color:var(--acc)}
+.stack{font-size:13px;color:#8d97ad;margin-top:6px;font-family:ui-monospace,monospace}
+</style>
+<header class="top">
+  <h1><b>Robo</b><i>Z</i><u>Z</u>le</h1>
+  <span class="sp"></span><a href="index.html" style="color:inherit;font-weight:600;padding:0 6px">About</a>
+  <div class="nav"><button id="prev" aria-label="Previous level">‹</button>
+  <select id="lvsel" aria-label="Level"></select>
+  <button id="next" aria-label="Next level">›</button>
+  <button id="libBtn">Library</button><button id="editBtn">Level editor</button></div>
+</header>
+<style>
+.lib{display:none;max-width:1280px;margin:0 auto;padding:10px max(4vw,14px) 40px}.libopen .lib{display:block}.libopen main{display:none}
+.lib h2{font-size:28px}.libf{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.libf input{flex:1 1 220px}
+.liblist{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
+.li{display:flex;gap:12px;align-items:flex-start;text-align:left;padding:10px;border-radius:14px;font-weight:400;height:auto}
+.li b{display:block;font-size:16px;line-height:1.3}.li small{color:var(--mut);font-size:13px;display:block}
+canvas.th{width:96px;height:72px;image-rendering:pixelated;border-radius:6px;background:#0a0e19;flex:none}
+.bdg{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}.bd{font-size:12px;padding:1px 8px;border-radius:99px;background:var(--bg);border:1px solid var(--line);white-space:nowrap}
+.bd.s{border-color:var(--g)}.bd.h{border-color:var(--b)}.bd.f{border-color:var(--acc)}
+.pager{display:flex;gap:10px;align-items:center;justify-content:center;margin:16px 0}.src{font-size:14px;color:var(--mut);max-width:80ch}
+.src a,.info a{color:inherit}
+</style>
+<section class="lib" id="lib" aria-label="Level library">
+  <div class="bar" style="color:inherit"><h2 style="flex:1">Level library</h2><button id="libClose">Back to game</button></div>
+  <p class="hint" id="libInfo">Loading the level database…</p>
+  <div class="libf">
+    <input type="search" id="q" placeholder="Search name, author or puzzle number" aria-label="Search">
+    <select id="coll" aria-label="Collection"><option value="all">All levels</option><option value="featured">Featured on robozzle.com</option><option value="help">Has hints or walkthroughs</option><option value="sol">Has a verified solution</option><option value="stack">Stack and recursion</option><option value="paint">Uses paint</option><option value="mine">Solved by me</option></select>
+    <select id="diff" aria-label="Difficulty"><option value="">Any difficulty</option><option value="1">Easy (under 2)</option><option value="2">Medium (2 to 3)</option><option value="3">Hard (3 to 4)</option><option value="4">Very hard (4+)</option></select>
+    <select id="sort" aria-label="Sort"><option value="liked">Most liked</option><option value="solvers">Most solved</option><option value="easy">Easiest first</option><option value="hard">Hardest first</option><option value="id">Puzzle number</option><option value="new">Newest</option></select>
+  </div>
+  <div class="liblist" id="libList"></div>
+  <div class="pager"><button id="pgPrev">‹ Prev</button><span id="pgInfo"></span><button id="pgNext">Next ›</button></div>
+  <p class="src">Levels were created by players on <a href="http://www.robozzle.com/">robozzle.com</a> (RoboZZle by Igor Ostrovsky). Board data comes from the <a href="https://github.com/lostmsu/RoboZZle.LevelArchive">RoboZZle level archive</a> and the puzzle files in <a href="https://github.com/arnfaldur/RobozzleSolver">arnfaldur/RobozzleSolver</a>. Solutions come from that solver and were replayed in this game to check they win. Write-ups, videos and hints link to <a href="https://robozzle.blogspot.com/p/solution-list.html">RoboZZle Solutions</a>, <a href="http://robozzlesolutions.blogspot.com/">robozzlesolutions.blogspot.com</a> and <a href="https://github.com/Nnadozie/robozzleExercises">Nnadozie/robozzleExercises</a>. Difficulty is the players' average vote out of 5.</p>
+</section>
+<main class="wrap">
+<section class="hous" id="play">
+  <div class="bar"><span class="nm" id="lvname"></span><span class="st" id="stats"></span></div>
+  <div class="board" id="board"></div>
+  <div class="msg" id="msg"></div>
+  <div class="ctl" id="ctl">
+    <button class="pri" id="run">▶ Run</button><button id="step">Step</button><button id="reset">Reset</button><button id="turbo" title="Run to the end instantly">⏭ Instant</button>
+    <label>Speed <input type="range" id="speed" min="1" max="10" value="6"></label>
+  </div>
+  <div class="stack" id="stack"></div>
+</section>
+<style>
+.side{display:flex;flex-direction:column;gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.card h2{font-size:20px;margin-bottom:10px}.hint{font-size:14px;color:var(--mut);margin:0 0 10px}
+.fn{display:flex;align-items:center;gap:6px;margin-bottom:8px;flex-wrap:wrap}.fn .lbl{font-family:"Chakra Petch";font-weight:700;width:30px}
+.slot{width:44px;height:44px;border-radius:9px;border:2px dashed var(--line);display:grid;place-items:center;font-weight:700;font-size:19px;cursor:pointer;background:var(--bg);color:var(--ink);transition:transform .1s}
+.slot.full{border-style:solid;border-color:#0003}
+.slot.c-r{background:var(--r);color:#fff}.slot.c-g{background:var(--g);color:#fff}.slot.c-b{background:var(--b);color:#fff}
+.slot.sel{outline:3px solid var(--acc);outline-offset:2px}.slot.hl{transform:scale(1.12);box-shadow:0 0 0 3px var(--ink)}
+.pal{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.pal .slot{border-style:solid;border-color:var(--line)}
+.dot{width:16px;height:16px;border-radius:50%;display:inline-block;border:2px solid #fff8}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+</style>
+<aside class="side">
+  <div class="card" id="progCard">
+    <h2>Program</h2>
+    <p class="hint">Pick a slot, then an instruction or colour. A coloured slot only runs when the robot stands on that colour. Collect every star.</p>
+    <div id="prog"></div>
+    <div class="pal" id="palOps" aria-label="Instructions"></div>
+    <div class="pal" id="palCol" aria-label="Conditions"></div>
+    <div class="row"><button id="clearSlot">Clear slot</button><button id="clearAll">Clear program</button></div>
+  </div>
+<style>
+.ed{display:none}.editing .ed{display:block}.editing #progCard{display:none}
+.tools{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.tools button{min-width:44px}.tools button.on{background:var(--ink);color:var(--bg)}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:12px}
+.fields label{font-size:14px;color:var(--mut);display:flex;flex-direction:column;gap:4px}
+.fcount{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.fcount label{font-size:14px;color:var(--mut);display:flex;flex-direction:column;gap:2px}.fcount input{width:64px}
+textarea{width:100%;min-height:120px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:10px;font:13px/1.4 ui-monospace,monospace}
+.chk{display:flex;gap:8px;align-items:center;font-size:15px;margin-bottom:12px}
+</style>
+<style>.info .meta{font-size:14px;color:var(--mut);margin:0 0 8px}.info ul{margin:6px 0 10px;padding-left:20px}.info li{margin:4px 0}.info details{border-top:1px solid var(--line);padding:8px 0}.info summary{cursor:pointer;font-weight:600;min-height:32px}
+.info pre{background:var(--bg);border-radius:10px;padding:10px;white-space:pre-wrap;font-size:14px}.editing #infoCard{display:none}</style>
+  <div class="card info" id="infoCard" hidden>
+    <h2 id="inTitle"></h2><p class="meta" id="inMeta"></p><p id="inAbout" style="margin:0 0 8px"></p>
+    <ul id="inLinks"></ul><div id="inHelp"></div>
+  </div>
+  <div class="card ed" id="edCard">
+    <h2>Level editor</h2>
+    <p class="hint">Choose a tool, then click or drag on the board. With the robot tool, click its cell again to rotate it.</p>
+    <div class="tools" id="tools"></div>
+    <div class="fields">
+      <label>Level name<input type="text" id="edName"></label>
+      <label>Columns<input type="number" id="edW" min="4" max="24"></label>
+      <label>Rows<input type="number" id="edH" min="4" max="18"></label>
+    </div>
+    <div class="fcount" id="fcount"></div>
+    <label class="chk"><input type="checkbox" id="edPaint"> Allow paint instructions</label>
+    <div class="row" style="margin-bottom:12px"><button class="pri" id="edTest">Play this level</button><button id="edSave">Save as my level</button><button id="edNew">New blank</button><button id="edDel">Delete my level</button></div>
+    <p class="hint" id="edMsg"></p>
+    <h2 style="font-size:17px">Share or import (JSON)</h2>
+    <p class="hint">Copy the JSON to share a level; paste one level or an array of levels and press Import.</p>
+    <textarea id="edJson" spellcheck="false"></textarea>
+    <div class="row" style="margin-top:8px"><button id="edCopy">Copy JSON</button><button id="edImport">Import</button></div>
+  </div>
+</aside>
+</main>
+<script>
+{
+const BUILTIN=[{"name":"First steps","board":["................","................","................","................","................",".bbbBbbbBbbbBbB.","................","................","................","................","................","................"],"robot":{"x":1,"y":5,"d":0},"funcs":[3]},{"name":"Red means turn","board":["................","................","..bbbbBbbbr.....","..........b.....","..........b.....","..........b.....","..........B.....","..........b.....","..........b.....","..........B.....","................","................"],"robot":{"x":2,"y":2,"d":0},"funcs":[3]},{"name":"Staircase","board":["................","................","................","........B.......",".......bb.......","......bb........",".....bb.........","....bB..........","...bb...........","..bB............",".bb.............","................"],"robot":{"x":1,"y":10,"d":0},"funcs":[5]},{"name":"Spiral","board":["................",".bbbbbbBbbbbbr..",".............b..",".rbbbbbbbbbr.b..",".b.........b.b..",".b.rbbbbbB.b.b..",".b.b.......b.B..",".b.b.......b.b..",".b.rbbBbbbbr.b..",".b...........b..",".rbbbbBbbbbbbr..","................"],"robot":{"x":1,"y":1,"d":0},"funcs":[3]},{"name":"Left and right","board":["................","................","............B...","............b...","..rBbbbbr...b...","..b.....b...b...","..b.....B...b...","..rBbg..b...b...",".....b..gbbbg...",".....b..........",".bbbbg..........","................"],"robot":{"x":1,"y":10,"d":0},"funcs":[4]},{"name":"Snake","board":["................",".bbbbbbBbbbbbr..",".............b..",".gbbBbbbbbbbbr..",".b..............",".gbbbbbbbbBbbr..",".............b..",".gBbbbbbbbbbbr..",".b..............",".gbbbbbbbbbbbB..","................","................"],"robot":{"x":1,"y":1,"d":0},"funcs":[4]},{"name":"Dead ends","board":["................","................","................","................","................","...R...R...R....","...b...b...b....","...b...b...b....",".bbgbbbgbbbgbbB.","................","................","................"],"robot":{"x":1,"y":8,"d":0},"funcs":[4,2]},{"name":"Square","board":["................","................","................","....BbbBbB......","....b....b......","....b....b......","....b....b......","....b....b......","....bBbbbB......","................","................","................"],"robot":{"x":4,"y":8,"d":3},"funcs":[2,6]},{"name":"Big steps","board":["................","..........B.....","..........b.....","..........b.....",".......Bbbb.....",".......b........",".......b........","....Bbbb........","....b...........","....b...........",".bbbb...........","................"],"robot":{"x":1,"y":10,"d":0},"funcs":[5,3]},{"name":"Square wave","board":["................","................","................","................","................","...Bbb.Bbb.Bbb..",".bbb.bbb.bbb.bB.","................","................","................","................","................"],"robot":{"x":1,"y":6,"d":0},"funcs":[3,5,5]},{"name":"Count and turn","board":["................","......b.........","......b.........","......b.........","......bbbbbbbB..","......b.........","......B.........","......b.........","......b.........",".bbbbbr.........","................","................"],"robot":{"x":1,"y":9,"d":0},"funcs":[3,4,2]},{"name":"Breadcrumbs","board":["................","................","................","................","................","................",".GGggggggr......",".....g...g......",".....g...g......",".....rgggR......","................","................"],"robot":{"x":4,"y":6,"d":0},"funcs":[5],"paint":true}];
+const DIRS=[[1,0],[0,1],[-1,0],[0,-1]];
+const STAR='<svg class="star" viewBox="0 0 24 24"><path fill="#ffc531" stroke="#7a5600" stroke-width="1" d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg>';
+const BOT='<svg viewBox="0 0 40 40"><rect x="7" y="8" width="5" height="24" rx="2" fill="#2a2f3d"/><rect x="28" y="8" width="5" height="24" rx="2" fill="#2a2f3d"/><rect x="10" y="10" width="20" height="20" rx="6" fill="#f2f4f8"/><rect x="10" y="10" width="20" height="20" rx="6" fill="none" stroke="#9aa3b5" stroke-width="1.5"/><path d="M22 14l9 6-9 6z" fill="#ffc531" stroke="#6b4c00" stroke-width="1"/><circle cx="16" cy="20" r="3" fill="#1d2540"/><circle cx="16.8" cy="19.2" r="1" fill="#9fd4ff"/></svg>';
+const OPS={F:'↑',L:'↰',R:'↱',f1:'F1',f2:'F2',f3:'F3',f4:'F4',f5:'F5',pr:'●',pg:'●',pb:'●'};
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=localStorage.getItem('rz.'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('rz.'+k,JSON.stringify(v))}catch(e){}}};
+let custom=store.get('custom',[]),solved=store.get('solved',{}),progs=store.get('progs',{});
+let levels=[],idx=store.get('idx',0),lv,prog,sel={f:0,i:0},sim,timer=null,rot=0,editing=false,draft,tool='b',temp=null;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const key=l=>l.name+'|'+l.board.join('');
+function allLevels(){levels=BUILTIN.map(l=>({...l,own:false})).concat(custom.map(l=>({...l,own:true})));if(temp)levels.push(temp)}
+function fillSelect(){$('lvsel').innerHTML=levels.map((l,i)=>`<option value="${i}">${i+1}. ${esc(l.name)}${l.own?' (mine)':''}${l.tmp?' (testing)':''}${l.lib?' (library #'+l.lib.id+')':''}${solved[key(l)]?' ✓':''}</option>`).join('');$('lvsel').value=idx}
+const paintBits=p=>p===true?7:(p|0);
+function norm(l){const h=l.board.length,w=Math.max(...l.board.map(r=>r.length));return{name:String(l.name||'Untitled'),board:l.board.map(r=>r.padEnd(w,'.').replace(/[^.rgbRGB]/g,'.')),robot:{x:+l.robot.x|0,y:+l.robot.y|0,d:(+l.robot.d|0)%4},funcs:(l.funcs||[5]).slice(0,5).map(n=>Math.max(0,Math.min(12,n|0))),paint:paintBits(l.paint)}}
+function load(i){stop();idx=Math.max(0,Math.min(levels.length-1,i));store.set('idx',idx);lv=levels[idx];
+  const saved=progs[key(lv)];prog=lv.funcs.map((n,f)=>Array.from({length:n},(_,i)=>saved&&saved[f]&&saved[f][i]||null));sel={f:0,i:0};
+  $('lvsel').value=idx;$('lvname').textContent=lv.name;rot=lv.robot.d*90;reset();renderProg();renderPal();renderInfo()}
+function reset(){stop();sim={b:lv.board.map(r=>r.split('')),x:lv.robot.x,y:lv.robot.y,d:lv.robot.d,stack:[{f:0,pc:0}],steps:0,st:'ready',hl:null};rot=lv.robot.d*90;msg('','');renderBoard();renderProg();renderStack()}
+function starsLeft(){return sim.b.flat().filter(c=>c>='A'&&c<='Z').length}
+function msg(t,c){$('msg').textContent=t;$('msg').className='msg '+c}
+/* ---------- board ---------- */
+function renderBoard(){const B=editing?draft.board.map(r=>r.split('')):sim.b,R=editing?draft.robot:sim,W=B[0].length,H=B.length,el=$('board');
+  el.style.gridTemplateColumns=`repeat(${W},minmax(0,1fr))`;el.className='board'+(editing?' edit':'');
+  el.innerHTML=B.map((row,y)=>row.map((c,x)=>`<div class="cell ${c=='.'?'v':c.toLowerCase()}" data-x="${x}" data-y="${y}">${c>='A'&&c<='Z'?STAR:''}</div>`).join('')).join('')+`<div class="robot" id="robot">${BOT}</div>`;
+  placeRobot(R.x,R.y,editing?R.d*90:rot,W,H);
+  $('stats').textContent=editing?`${W}×${H} · editing`:`Stars left ${starsLeft()} · Steps ${sim.steps}`}
+function placeRobot(x,y,deg,W,H){const r=$('robot'),c=$('board').querySelector('.cell');if(!c||!r)return;const s=c.offsetWidth,g=3,p=6;
+  r.style.width=r.style.height=s+'px';r.style.transform=`translate(${p+x*(s+g)}px,${p+y*(s+g)}px)`;r.firstElementChild.style.transform=`rotate(${deg}deg)`}
+function placeEd(){placeRobot(draft.robot.x,draft.robot.y,draft.robot.d*90)}
+function moveRobot(){const B=sim.b;placeRobot(sim.x,sim.y,rot,B[0].length,B.length);$('stats').textContent=`Stars left ${starsLeft()} · Steps ${sim.steps}`}
+const ro=new ResizeObserver(()=>{if(!sim&&!editing)return;if(editing)placeEd();else moveRobot()});ro.observe($('board'));
+/* ---------- program ---------- */
+function slotHTML(s,attrs,extra=''){const c=s&&s.c?' c-'+s.c:'',op=s&&s.op;let inner=op?OPS[op]:'';
+  if(op&&op[0]=='p')inner=`<span class="dot" style="background:var(--${op[1]})"></span>`;return `<div class="slot${op||c?' full':''}${c}${extra}" tabindex="0" role="button" ${attrs}>${inner}</div>`}
+function renderProg(){$('prog').innerHTML=prog.map((row,f)=>row.length?`<div class="fn"><span class="lbl">F${f+1}</span>${row.map((s,i)=>slotHTML(s,`data-f="${f}" data-i="${i}" aria-label="F${f+1} slot ${i+1}"`,(sel.f==f&&sel.i==i?' sel':'')+(sim&&sim.hl&&sim.hl.f==f&&sim.hl.i==i?' hl':''))).join('')}</div>`:'').join('')}
+function renderPal(){const ops=['F','L','R'].concat(lv.funcs.map((n,i)=>n?'f'+(i+1):null).filter(Boolean)).concat(['pr','pg','pb'].filter((o,i)=>paintBits(lv.paint)&(1<<i)));
+  const names={F:'Forward',L:'Turn left',R:'Turn right',pr:'Paint red',pg:'Paint green',pb:'Paint blue'};
+  $('palOps').innerHTML=ops.map(o=>slotHTML({op:o},`data-op="${o}" title="${names[o]||'Call '+o.toUpperCase()}" aria-label="${names[o]||'Call '+o.toUpperCase()}"`)).join('');
+  $('palCol').innerHTML=[['','No condition'],['r','If red'],['g','If green'],['b','If blue']].map(([c,t])=>`<div class="slot full${c?' c-'+c:''}" tabindex="0" role="button" data-c="${c}" title="${t}" aria-label="${t}" style="font-size:12px">${c?'if':'any'}</div>`).join('')}
+function saveProg(){progs[key(lv)]=prog;store.set('progs',progs)}
+function setSlot(fn){if(!prog[sel.f]||sel.i>=prog[sel.f].length)return;stop();const s=prog[sel.f][sel.i]||{op:null,c:null};fn(s);prog[sel.f][sel.i]=s.op||s.c?s:null;saveProg();if(sim.st!='ready')reset();renderProg()}
+function advance(){if(sel.i<prog[sel.f].length-1)sel.i++;else{let f=sel.f+1;while(f<prog.length&&!prog[f].length)f++;if(f<prog.length)sel={f,i:0}}}
+$('prog').addEventListener('click',e=>{const t=e.target.closest('.slot');if(!t)return;sel={f:+t.dataset.f,i:+t.dataset.i};renderProg()});
+$('palOps').addEventListener('click',e=>{const t=e.target.closest('[data-op]');if(!t)return;setSlot(s=>s.op=t.dataset.op);advance();renderProg()});
+$('palCol').addEventListener('click',e=>{const t=e.target.closest('[data-c]');if(!t)return;setSlot(s=>s.c=t.dataset.c||null)});
+for(const id of['prog','palOps','palCol'])$(id).addEventListener('keydown',e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();e.target.click()}});
+$('clearSlot').onclick=()=>{if(prog[sel.f]){prog[sel.f][sel.i]=null;saveProg();reset()}};
+$('clearAll').onclick=()=>{prog=prog.map(r=>r.map(()=>null));saveProg();reset()};
+/* ---------- interpreter ---------- */
+function renderStack(){const n=sim.stack.length;$('stack').textContent=n?'Call stack ('+n+'): '+(n>14?'… ':'')+sim.stack.slice(-14).map(fr=>'F'+(fr.f+1)).join(' › '):''}
+function fail(t){sim.st='done';stop();msg(t,'fail')}
+let FAST=false;const MAXSTEPS=200000,MAXSTACK=50000;
+const cellEl=(x,y)=>$('board').querySelector(`[data-x="${x}"][data-y="${y}"]`);
+function step(){if(sim.st=='done')return false;sim.st='run';let top,s;
+  for(;;){if(!sim.stack.length){fail('Out of instructions — stars are still waiting.');return false}top=sim.stack[sim.stack.length-1];
+    if(top.pc>=prog[top.f].length){sim.stack.pop();continue}s=prog[top.f][top.pc];if(!s||!s.op){top.pc++;continue}break}
+  sim.hl={f:top.f,i:top.pc};top.pc++;sim.steps++;const cell=sim.b[sim.y][sim.x],col=cell.toLowerCase();
+  if(!s.c||s.c==col){const op=s.op;
+    if(op=='F'){sim.x+=DIRS[sim.d][0];sim.y+=DIRS[sim.d][1];const row=sim.b[sim.y],c=row&&row[sim.x];if(!FAST)moveRobot();
+      if(!c||c=='.'){fail('The robot drove off the board.');return false}
+      if(c>='A'&&c<='Z'){row[sim.x]=c.toLowerCase();if(!FAST){const el=cellEl(sim.x,sim.y);if(el)el.innerHTML=''}
+        if(!starsLeft()){sim.st='done';stop();solved[key(lv)]=1;store.set('solved',solved);msg(`Solved in ${sim.steps.toLocaleString()} steps using ${prog.flat().filter(s=>s&&s.op).length} instructions!`,'win');fillSelect();return false}}}
+    else if(op=='L'||op=='R'){sim.d=(sim.d+(op=='L'?3:1))%4;rot+=op=='L'?-90:90;if(!FAST)moveRobot()}
+    else if(op[0]=='p'){sim.b[sim.y][sim.x]=cell>='A'&&cell<='Z'?op[1].toUpperCase():op[1];if(!FAST){const el=cellEl(sim.x,sim.y);if(el)el.className='cell '+op[1]}}
+    else{const f=+op[1]-1;if(top.pc>=prog[top.f].length)sim.stack.pop();sim.stack.push({f,pc:0});if(sim.stack.length>MAXSTACK){fail('Stack overflow — too much recursion.');return false}}}
+  if(sim.steps>=MAXSTEPS){fail(`Gave up after ${MAXSTEPS.toLocaleString()} steps — probably an endless loop.`);return false}
+  if(!FAST){renderProg();renderStack();moveRobot()}return true}
+function finishView(){renderBoard();renderProg();renderStack()}
+function turbo(){stop();if(sim.st=='done')reset();if(!prog.flat().some(s=>s&&s.op)){msg('Add some instructions first.','fail');return}FAST=true;try{while(step());}finally{FAST=false}finishView()}
+function delay(){return Math.round(900/Math.pow(1.55,+$('speed').value-1))}
+function tick(){const n=+$('speed').value>=10?20:1;let go=true;if(n>1){FAST=true;try{for(let i=0;i<n&&go;i++)go=step()}finally{FAST=false}finishView()}else go=step();if(go)timer=setTimeout(tick,delay());else{timer=null;$('run').textContent='▶ Run';finishView()}}
+function stop(){clearTimeout(timer);timer=null;$('run').textContent='▶ Run'}
+$('run').onclick=()=>{if(timer){stop();return}if(sim.st=='done')reset();if(!prog.flat().some(s=>s&&s.op)){msg('Add some instructions first.','fail');return}$('run').textContent='❚❚ Pause';tick()};
+$('step').onclick=()=>{stop();if(sim.st=='done')reset();step()};
+$('reset').onclick=reset;$('turbo').onclick=turbo;
+$('lvsel').onchange=e=>load(+e.target.value);$('prev').onclick=()=>load(idx-1);$('next').onclick=()=>load(idx+1);
+/* ---------- editor ---------- */
+const TOOLS=[['b','Blue tile'],['r','Red tile'],['g','Green tile'],['.','Erase'],['*','Star'],['@','Robot']];
+function renderTools(){$('tools').innerHTML=TOOLS.map(([t,n])=>`<button data-t="${t}" class="${tool==t?'on':''}" aria-label="${n}" title="${n}">${t=='*'?'★ Star':t=='@'?'Robot':t=='.'?'Erase':`<span class="dot" style="background:var(--${t})"></span>`}</button>`).join('')}
+function renderEditor(){$('edName').value=draft.name;$('lvname').textContent=draft.name;$('edW').value=draft.board[0].length;$('edH').value=draft.board.length;$('edPaint').checked=paintBits(draft.paint)>0;
+  $('fcount').innerHTML=[0,1,2,3,4].map(i=>`<label>F${i+1} slots<input type="number" min="0" max="12" data-fi="${i}" value="${draft.funcs[i]||0}"></label>`).join('');renderTools();syncJson();renderBoard()}
+function syncJson(){const d=draft;$('edJson').value='{\n "name": '+JSON.stringify(d.name)+',\n "board": [\n  '+d.board.map(r=>JSON.stringify(r)).join(',\n  ')+'\n ],\n "robot": '+JSON.stringify(d.robot)+',\n "funcs": '+JSON.stringify(d.funcs)+',\n "paint": '+paintBits(d.paint)+'\n}'}
+function cleanFuncs(a){while(a.length>1&&!a[a.length-1])a.pop();return a}
+function paintCell(x,y){const rows=draft.board.map(r=>r.split(''));let c=rows[y][x];
+  if(tool=='@'){if(draft.robot.x==x&&draft.robot.y==y)draft.robot.d=(draft.robot.d+1)%4;else draft.robot={x,y,d:draft.robot.d}}
+  else if(tool=='*'){if(c!='.')rows[y][x]=c==c.toUpperCase()?c.toLowerCase():c.toUpperCase()}
+  else rows[y][x]=tool=='.'?'.':(c>='A'&&c<='Z'?tool.toUpperCase():tool);
+  draft.board=rows.map(r=>r.join(''));syncJson();const el=$('board').querySelector(`[data-x="${x}"][data-y="${y}"]`),n=rows[y][x];el.className='cell '+(n=='.'?'v':n.toLowerCase());el.innerHTML=n>='A'&&n<='Z'?STAR:'';placeEd()}
+let drag=false;
+$('board').addEventListener('pointerdown',e=>{if(!editing)return;const c=e.target.closest('.cell');if(!c)return;drag=tool!='@'&&tool!='*';paintCell(+c.dataset.x,+c.dataset.y)});
+$('board').addEventListener('pointerover',e=>{if(!editing||!drag)return;const c=e.target.closest('.cell');if(c)paintCell(+c.dataset.x,+c.dataset.y)});
+addEventListener('pointerup',()=>drag=false);
+$('tools').onclick=e=>{const b=e.target.closest('[data-t]');if(b){tool=b.dataset.t;renderTools()}};
+$('edName').oninput=e=>{draft.name=e.target.value;$('lvname').textContent=draft.name;syncJson()};
+$('edPaint').onchange=e=>{draft.paint=e.target.checked?7:0;syncJson()};
+$('fcount').oninput=e=>{const i=+e.target.dataset.fi;const f=[0,1,2,3,4].map(k=>draft.funcs[k]||0);f[i]=Math.max(0,Math.min(12,+e.target.value|0));draft.funcs=cleanFuncs(f);syncJson()};
+function resize(){const W=Math.max(4,Math.min(24,+$('edW').value|0)),H=Math.max(4,Math.min(18,+$('edH').value|0));
+  draft.board=Array.from({length:H},(_,y)=>(draft.board[y]||'').padEnd(W,'.').slice(0,W));draft.robot.x=Math.min(draft.robot.x,W-1);draft.robot.y=Math.min(draft.robot.y,H-1);syncJson();renderBoard()}
+$('edW').onchange=resize;$('edH').onchange=resize;
+function check(l){if(!l.board[l.robot.y]||l.board[l.robot.y][l.robot.x]=='.'||!l.board[l.robot.y][l.robot.x])return'The robot must stand on a tile.';if(!/[RGB]/.test(l.board.join('')))return'Add at least one star.';if(!l.funcs.some(n=>n>0)||!l.funcs[0])return'F1 needs at least one slot.';return''}
+function edMsg(t){$('edMsg').textContent=t}
+function setEditing(on){editing=on;document.body.classList.toggle('editing',on);$('editBtn').textContent=on?'Back to play':'Level editor';$('ctl').style.display=on?'none':'';$('stack').style.display=on?'none':'';
+  if(on){stop();draft=JSON.parse(JSON.stringify(norm(lv)));edMsg(lv.own?'Editing one of your levels; Save updates it.':'Editing a copy; Save adds it to your levels.');msg('','');renderEditor()}else{load(idx)}}
+$('editBtn').onclick=()=>{document.body.classList.remove('libopen');setEditing(!editing)};
+$('edTest').onclick=()=>{const e=check(draft);if(e)return edMsg(e);temp={...norm(draft),tmp:true,own:false};allLevels();fillSelect();idx=levels.length-1;setEditing(false)};
+$('edSave').onclick=()=>{const e=check(draft);if(e)return edMsg(e);const l=norm(draft);let ci=lv.own?idx-BUILTIN.length:-1;
+  if(ci>=0)custom[ci]=l;else{custom.push(l);ci=custom.length-1}store.set('custom',custom);temp=null;allLevels();idx=BUILTIN.length+ci;lv=levels[idx];fillSelect();edMsg(`Saved as level ${idx+1}.`)};
+$('edNew').onclick=()=>{draft={name:'My level',board:Array.from({length:12},()=>'.'.repeat(16)),robot:{x:1,y:5,d:0},funcs:[5,3],paint:false};lv={own:false};edMsg('Blank 16×12 board. Draw tiles, place stars and the robot.');renderEditor()};
+$('edDel').onclick=()=>{if(!lv.own)return edMsg('Only your own levels can be deleted.');if($('edDel').dataset.arm!='1'){$('edDel').dataset.arm='1';$('edDel').textContent='Click again to delete';return}
+  $('edDel').dataset.arm='';$('edDel').textContent='Delete my level';custom.splice(idx-BUILTIN.length,1);store.set('custom',custom);allLevels();idx=Math.min(idx,levels.length-1);fillSelect();setEditing(false)};
+$('edCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('edJson').value);edMsg('JSON copied.')}catch(e){$('edJson').select();edMsg('Select-all done — press Ctrl/Cmd+C to copy.')}};
+$('edImport').onclick=()=>{let d;try{d=JSON.parse($('edJson').value)}catch(e){return edMsg('That is not valid JSON.')}const arr=(Array.isArray(d)?d:[d]);let n=0,bad='';
+  for(const x of arr){try{const l=norm(x),e=check(l);if(e){bad=e;continue}custom.push(l);n++}catch(e){bad='Missing board or robot.'}}
+  store.set('custom',custom);allLevels();fillSelect();edMsg(n?`Imported ${n} level${n>1?'s':''}.${bad?' Some skipped: '+bad:''}`:'Nothing imported: '+bad)};
+addEventListener('keydown',e=>{if(editing||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;if(e.key=='r'){$('run').click()}else if(e.key=='s'){$('step').click()}});
+/* ---------- library ---------- */
+let DB=null,page=0,rows=[];const PER=24;
+const DN={F:'forward',L:'left',R:'right',f1:'F1',f2:'F2',f3:'F3',f4:'F4',f5:'F5',pr:'paint red',pg:'paint green',pb:'paint blue'},CN={r:'red',g:'green',b:'blue'};
+function li(href,text){return `<li><a href="${esc(href)}" target="_blank" rel="noopener">${esc(text)}</a></li>`}
+function renderInfo(){const r=lv&&lv.lib,c=$('infoCard');c.hidden=!r;if(!r)return;
+  $('inTitle').textContent=`#${r.id} · ${r.name}`;
+  $('inMeta').textContent=[r.author&&'by '+r.author,r.date&&r.date.slice(0,4),r.diff?`difficulty ${r.diff.toFixed(1)}/5 (${r.votes} votes)`:'',r.liked?`${r.liked} likes`:'',r.solvers?`${r.solvers.toLocaleString()} solvers`:''].filter(Boolean).join(' · ');
+  $('inAbout').textContent=r.about||'';$('inAbout').hidden=!r.about;
+  $('inLinks').innerHTML=li(`http://www.robozzle.com/js/play.aspx?puzzle=${r.id}`,'Original level on robozzle.com')+li(`http://www.robozzle.com/puzzle.aspx?id=${r.id}`,'Puzzle page and player comments (often hints)')+(r.links||[]).map(l=>li(l.url,l.label)).join('');
+  let h=(r.hints||[]).map((x,i)=>`<details><summary>Hint ${i+1}</summary><p>${esc(x.text)}</p><p class="meta">Source: <a href="${esc(x.source)}" target="_blank" rel="noopener">${esc(x.source.replace(/^https?:\/\//,''))}</a></p></details>`).join('');
+  if(r.solution){const s=r.solution;h+=`<details><summary>Show a solution (spoiler)</summary><pre>${s.program.map((f,i)=>'F'+(i+1)+': '+(f.filter(Boolean).map(t=>{const[c,o]=t.includes(':')?t.split(':'):['',t];return (c?CN[c]+'? ':'')+DN[o]}).join(' · ')||'—')).map(esc).join('\n')}</pre><p class="meta">${s.steps.toLocaleString()} steps · found by ${esc(s.by)} · <a href="${esc(s.source)}" target="_blank" rel="noopener">source</a></p><button id="loadSol">Load into my program</button></details>`}
+  if(!h)h='<p class="meta">No hints collected yet for this level. The comments page above is the best place to look.</p>';
+  $('inHelp').innerHTML=h;const b=$('loadSol');if(b)b.onclick=()=>{const P=r.solution.program;prog=lv.funcs.map((n,f)=>Array.from({length:n},(_,i)=>{const t=(P[f]||[])[i];if(!t)return null;const[c,o]=t.includes(':')?t.split(':'):[null,t];return{op:o,c}}));saveProg();reset()}}
+async function loadDB(){if(DB)return;try{const res=await fetch('levels.json');if(!res.ok)throw 0;const rd=res.body.getReader(),ch=[];let n=0;
+  for(;;){const{done,value}=await rd.read();if(done)break;ch.push(value);n+=value.length;$('libInfo').textContent=`Loading the level database… ${(n/1048576).toFixed(1)} MB`}
+  const all=new Uint8Array(n);let o=0;for(const c of ch){all.set(c,o);o+=c.length}DB=JSON.parse(new TextDecoder().decode(all));
+  const ns=DB.filter(l=>l.solution).length,nh=DB.filter(l=>l.hints||l.links).length;
+  $('libInfo').textContent=`${DB.length.toLocaleString()} levels from robozzle.com · ${ns} with a verified solution · ${nh} with hints, write-ups or videos. Pick one to play it here.`;filter()}
+  catch(e){$('libInfo').textContent='Could not load the level database.'}}
+function filter(){if(!DB)return;const q=$('q').value.trim().toLowerCase(),c=$('coll').value,d=+$('diff').value,so=$('sort').value;
+  rows=DB.filter(l=>{if(q&&!(String(l.id)==q.replace('#','')||l.name.toLowerCase().includes(q)||(l.author||'').toLowerCase().includes(q)))return false;
+    if(c=='featured'&&!l.featured||c=='help'&&!(l.hints||l.links)||c=='sol'&&!l.solution||c=='stack'&&!(l.tags||[]).includes('stack')||c=='paint'&&!l.paint)return false;
+    if(c=='mine'&&!solved[key(norm(l))])return false;
+    if(d){if(!l.diff)return false;if(d==1&&l.diff>=2||d==2&&(l.diff<2||l.diff>=3)||d==3&&(l.diff<3||l.diff>=4)||d==4&&l.diff<4)return false}return true});
+  const D=l=>l.votes>=3?l.diff:null;
+  const S={liked:(a,b)=>(b.liked||0)-(b.disliked||0)-((a.liked||0)-(a.disliked||0)),solvers:(a,b)=>(b.solvers||0)-(a.solvers||0),easy:(a,b)=>(D(a)??9)-(D(b)??9),hard:(a,b)=>(D(b)??-1)-(D(a)??-1),id:(a,b)=>a.id-b.id,new:(a,b)=>b.id-a.id};
+  rows.sort(S[so]);page=0;renderLib()}
+const TC={r:'#e0433a',g:'#2fae5c',b:'#3a6fe0'};
+function thumb(cv,l){const x=cv.getContext('2d');x.fillStyle='#0a0e19';x.fillRect(0,0,64,48);l.board.forEach((row,y)=>[...row].forEach((c,i)=>{if(c=='.')return;x.fillStyle=TC[c.toLowerCase()];x.fillRect(i*4,y*4,4,4);if(c<'a'){x.fillStyle='#ffc531';x.fillRect(i*4+1,y*4+1,2,2)}}));x.fillStyle='#fff';x.fillRect(l.robot.x*4,l.robot.y*4,4,4)}
+function renderLib(){const n=rows.length,pages=Math.max(1,Math.ceil(n/PER)),sl=rows.slice(page*PER,page*PER+PER);
+  $('libList').innerHTML=sl.length?sl.map((l,i)=>`<button class="li" data-i="${page*PER+i}"><canvas class="th" width="64" height="48"></canvas><span><b>#${l.id} ${esc(l.name)}${solved[key(norm(l))]?' ✓':''}</b><small>${esc(l.author||'unknown')} · ${(l.date||'').slice(0,4)}</small><span class="bdg">${l.diff&&l.votes>=3?`<span class="bd">diff ${l.diff.toFixed(1)}</span>`:''}${l.liked?`<span class="bd">♥ ${l.liked}</span>`:''}${l.featured?'<span class="bd f">featured</span>':''}${l.solution?'<span class="bd s">solution</span>':''}${l.hints?'<span class="bd h">hint</span>':''}${(l.links||[]).some(k=>k.kind=='video')?'<span class="bd h">video</span>':''}${(l.links||[]).some(k=>k.kind!='video')?'<span class="bd h">write-up</span>':''}</span></span></button>`).join(''):'<p class="hint">No levels match.</p>';
+  [...$('libList').querySelectorAll('.li')].forEach(el=>thumb(el.firstElementChild,rows[+el.dataset.i]));
+  $('pgInfo').textContent=`Page ${page+1} of ${pages} · ${n.toLocaleString()} levels`;$('pgPrev').disabled=page==0;$('pgNext').disabled=page>=pages-1}
+function openLib(on){document.body.classList.toggle('libopen',on);if(on){if(editing)setEditing(false);stop();loadDB();scrollTo(0,0)}}
+$('libBtn').onclick=()=>openLib(!document.body.classList.contains('libopen'));$('libClose').onclick=()=>openLib(false);
+$('q').oninput=filter;$('coll').onchange=filter;$('diff').onchange=filter;$('sort').onchange=filter;
+$('pgPrev').onclick=()=>{page--;renderLib();scrollTo(0,0)};$('pgNext').onclick=()=>{page++;renderLib();scrollTo(0,0)};
+$('libList').onclick=e=>{const b=e.target.closest('.li');if(!b)return;const r=rows[+b.dataset.i];temp={...norm(r),lib:r,own:false};store.set('libId',r.id);allLevels();fillSelect();openLib(false);load(levels.length-1)};
+allLevels();fillSelect();load(idx);
+if(location.hash=='#library')openLib(true);addEventListener('hashchange',()=>{if(location.hash=='#library')openLib(true)});
+}
+</script>
+</body></html>
