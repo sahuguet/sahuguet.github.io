@@ -35,6 +35,12 @@ compact JSON.
 a reference solution (`python3 gen2.py`). Their output is pasted into the
 `BUILTIN` list in `play.html`.
 
+`gen3.py` builds the Kids groups (functions, colours, painting) and the
+Stack counting group. Each level is checked against its reference solution,
+and stack levels are also checked against shortcut programs that must fail.
+Its output (`packs.json`) is pasted into `KIDS_F`, `KIDS_C`, `KIDS_P` and
+`STACK` in `play.html`.
+
 ## Record format (levels.json)
 
 | field | meaning |
