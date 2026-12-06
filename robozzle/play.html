@@ -41,7 +41,11 @@ select,input[type=text],input[type=number]{min-height:44px;border-radius:10px;bo
 .ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
 .ctl button{background:#1d2540;border-color:#2d3758;color:#e6ebf5}.ctl button.pri{background:var(--acc);color:#1a1300;border-color:var(--acc)}
 .ctl label{font-size:14px;color:#aab3c8;display:flex;gap:8px;align-items:center}.ctl input[type=range]{width:110px;accent-color:var(--acc)}
-.stack{font-size:13px;color:#8d97ad;margin-top:6px;font-family:ui-monospace,monospace}
+.stack{margin-top:12px;font-size:13px;color:#aab3c8}.stack .hd{display:flex;flex-wrap:wrap;gap:4px 12px;margin-bottom:6px}.stack .hd b{color:#e6ebf5;font-weight:600}
+.qs{display:flex;flex-wrap:wrap;gap:4px;align-items:center;min-height:30px}.qf{font:700 11px ui-monospace,monospace;color:#8d97ad;margin:0 1px 0 6px}.qf:first-child{margin-left:0}
+.q{width:28px;height:28px;border-radius:6px;display:inline-grid;place-items:center;font:700 13px Inter,sans-serif;background:#1d2540;color:#e6ebf5;border:1px solid #2d3758}
+.q.c-r{background:var(--r);border-color:var(--r);color:#fff}.q.c-g{background:var(--g);border-color:var(--g);color:#fff}.q.c-b{background:var(--b);border-color:var(--b);color:#fff}
+.q.nx{outline:2px solid var(--acc);outline-offset:2px}.q .dot{width:11px;height:11px}.qmore{color:#8d97ad;margin-left:6px}
 </style>
 <header class="top">
   <h1><b>Robo</b><i>Z</i><u>Z</u>le</h1>
@@ -204,7 +208,7 @@ function renderPal(){const ops=['F','L','R'].concat(lv.funcs.map((n,i)=>n?'f'+(i
   $('palOps').innerHTML=ops.map(o=>slotHTML({op:o},`data-op="${o}" title="${names[o]||'Call '+o.toUpperCase()}" aria-label="${names[o]||'Call '+o.toUpperCase()}"`)).join('');
   $('palCol').innerHTML=[['','No condition'],['r','If red'],['g','If green'],['b','If blue']].map(([c,t])=>`<div class="slot full${c?' c-'+c:''}" tabindex="0" role="button" data-c="${c}" title="${t}" aria-label="${t}" style="font-size:12px">${c?'if':'any'}</div>`).join('')}
 function saveProg(){progs[key(lv)]=prog;store.set('progs',progs)}
-function setSlot(fn){if(!prog[sel.f]||sel.i>=prog[sel.f].length)return;stop();const s=prog[sel.f][sel.i]||{op:null,c:null};fn(s);prog[sel.f][sel.i]=s.op||s.c?s:null;saveProg();if(sim.st!='ready')reset();renderProg()}
+function setSlot(fn){if(!prog[sel.f]||sel.i>=prog[sel.f].length)return;stop();const s=prog[sel.f][sel.i]||{op:null,c:null};fn(s);prog[sel.f][sel.i]=s.op||s.c?s:null;saveProg();if(sim.st!='ready')reset();renderProg();renderStack()}
 function advance(){if(sel.i<prog[sel.f].length-1)sel.i++;else{let f=sel.f+1;while(f<prog.length&&!prog[f].length)f++;if(f<prog.length)sel={f,i:0}}}
 $('prog').addEventListener('click',e=>{const t=e.target.closest('.slot');if(!t)return;sel={f:+t.dataset.f,i:+t.dataset.i};renderProg()});
 $('palOps').addEventListener('click',e=>{const t=e.target.closest('[data-op]');if(!t)return;setSlot(s=>s.op=t.dataset.op);advance();renderProg()});
@@ -213,7 +217,19 @@ for(const id of['prog','palOps','palCol'])$(id).addEventListener('keydown',e=>{i
 $('clearSlot').onclick=()=>{if(prog[sel.f]){prog[sel.f][sel.i]=null;saveProg();reset()}};
 $('clearAll').onclick=()=>{prog=prog.map(r=>r.map(()=>null));saveProg();reset()};
 /* ---------- interpreter ---------- */
-function renderStack(){const n=sim.stack.length;$('stack').textContent=n?'Call stack ('+n+'): '+(n>14?'… ':'')+sim.stack.slice(-14).map(fr=>'F'+(fr.f+1)).join(' › '):''}
+/* The stack strip: every instruction still waiting to run, next first. Each frame is a function
+   that was called and has slots left; the top frame runs first, then the one below it, and so on. */
+const QMAX=40;
+function qTile(s,nx){const c=s.c?' c-'+s.c:'',t=s.op[0]=='p'?`<span class="dot" style="background:var(--${s.op[1]})"></span>`:OPS[s.op];
+  const nm={F:'forward',L:'left',R:'right',pr:'paint red',pg:'paint green',pb:'paint blue'}[s.op]||'call '+s.op.toUpperCase();
+  return `<span class="q${c}${nx?' nx':''}" title="${(s.c?{r:'if red: ',g:'if green: ',b:'if blue: '}[s.c]:'')+nm}">${t}</span>`}
+function renderStack(){const fr=sim.stack,el=$('stack');let h='',shown=0,tot=0,first=true;
+  for(let k=fr.length-1;k>=0;k--){const row=(prog[fr[k].f]||[]).slice(fr[k].pc).filter(s=>s&&s.op);tot+=row.length;
+    if(!row.length||shown>=QMAX)continue;h+=`<span class="qf">F${fr[k].f+1}</span>`;
+    for(const s of row){if(shown>=QMAX)break;h+=qTile(s,first);first=false;shown++}}
+  const done=sim.st=='done';
+  el.innerHTML=`<div class="hd"><span>Stack depth <b>${fr.length.toLocaleString()}</b></span><span><b>${tot.toLocaleString()}</b> instruction${tot==1?'':'s'} waiting</span>${tot?'<span>next to run on the left</span>':''}</div>`+
+    `<div class="qs" aria-label="Waiting instructions, next first">${h||`<span class="qmore">${done?'Run finished.':'Nothing waiting.'}</span>`}${tot>shown?`<span class="qmore">+${(tot-shown).toLocaleString()} more</span>`:''}</div>`}
 function fail(t){sim.st='done';stop();msg(t,'fail')}
 let FAST=false;const MAXSTEPS=200000,MAXSTACK=50000;
 const cellEl=(x,y)=>$('board').querySelector(`[data-x="${x}"][data-y="${y}"]`);
@@ -237,7 +253,7 @@ function delay(){return Math.round(900/Math.pow(1.55,+$('speed').value-1))}
 function tick(){const n=+$('speed').value>=10?20:1;let go=true;if(n>1){FAST=true;try{for(let i=0;i<n&&go;i++)go=step()}finally{FAST=false}finishView()}else go=step();if(go)timer=setTimeout(tick,delay());else{timer=null;$('run').textContent='▶ Run';finishView()}}
 function stop(){clearTimeout(timer);timer=null;$('run').textContent='▶ Run'}
 $('run').onclick=()=>{if(timer){stop();return}if(sim.st=='done')reset();if(!prog.flat().some(s=>s&&s.op)){msg('Add some instructions first.','fail');return}$('run').textContent='❚❚ Pause';tick()};
-$('step').onclick=()=>{stop();if(sim.st=='done')reset();step()};
+$('step').onclick=()=>{stop();if(sim.st=='done')reset();step();renderStack()};
 $('reset').onclick=reset;$('turbo').onclick=turbo;
 $('lvsel').onchange=e=>load(+e.target.value);$('prev').onclick=()=>load(idx-1);$('next').onclick=()=>load(idx+1);
 /* ---------- editor ---------- */
