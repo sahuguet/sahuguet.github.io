@@ -82,10 +82,17 @@ canvas.th{width:96px;height:72px;image-rendering:pixelated;border-radius:6px;bac
   <div class="board" id="board"></div>
   <div class="msg" id="msg"></div>
   <div class="ctl" id="ctl">
-    <button class="pri" id="run">▶ Run</button><button id="step">Step</button><button id="reset">Reset</button><button id="turbo" title="Run to the end instantly">⏭ Instant</button>
+    <button class="pri" id="run">▶ Run</button><button id="step">Step</button><button id="reset">Reset</button><button id="turbo" title="Run to the end instantly">⏭ Instant</button><button id="share">Share</button>
     <label>Speed <input type="range" id="speed" min="1" max="10" value="6"></label>
   </div>
   <div class="stack" id="stack"></div>
+  <style>.shp{margin-top:12px;padding:12px;border-radius:12px;background:#0a0e19;border:1px solid #2d3758}.shp .r{display:flex;gap:8px;flex-wrap:wrap}.shp input[type=text]{flex:1 1 240px;background:#141b2e;border-color:#2d3758;color:#e6ebf5;font-size:14px}
+  .shp button{background:#1d2540;border-color:#2d3758;color:#e6ebf5}.shp label{display:flex;gap:8px;align-items:center;font-size:14px;color:#aab3c8;margin-top:8px}.shp p{margin:8px 0 0;font-size:13px;color:#8d97ad}</style>
+  <div class="shp" id="sharePanel" hidden>
+    <div class="r"><input type="text" id="shareUrl" readonly aria-label="Link to this level"><button id="shareCopy">Copy link</button></div>
+    <label><input type="checkbox" id="shareProg"> Include my program (a spoiler if it solves the level)</label>
+    <p id="shareNote"></p>
+  </div>
 </section>
 <style>
 .side{display:flex;flex-direction:column;gap:16px}
@@ -138,9 +145,9 @@ textarea{width:100%;min-height:120px;border-radius:10px;border:1px solid var(--l
     <div class="row" style="margin-bottom:12px"><button class="pri" id="edTest">Play this level</button><button id="edSave">Save as my level</button><button id="edNew">New blank</button><button id="edDel">Delete my level</button></div>
     <p class="hint" id="edMsg"></p>
     <h2 style="font-size:17px">Share or import (JSON)</h2>
-    <p class="hint">Copy the JSON to share a level; paste one level or an array of levels and press Import.</p>
+    <p class="hint">Copy the JSON or a share link to pass a level on. Paste JSON (one level or a list) or a share link here and press Import.</p>
     <textarea id="edJson" spellcheck="false"></textarea>
-    <div class="row" style="margin-top:8px"><button id="edCopy">Copy JSON</button><button id="edImport">Import</button></div>
+    <div class="row" style="margin-top:8px"><button id="edCopy">Copy JSON</button><button id="edLink">Copy share link</button><button id="edImport">Import</button></div>
   </div>
 </aside>
 </main>
@@ -158,15 +165,15 @@ let custom=store.get('custom',[]),solved=store.get('solved',{}),progs=store.get(
 let levels=[],idx=store.get('idx',0),lv,prog,sel={f:0,i:0},sim,timer=null,rot=0,editing=false,draft,tool='b',temp=null;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const key=l=>l.name+'|'+l.board.join('');
-const NB=EASY.length+BUILTIN.length;
+const NB=EASY.length+BUILTIN.length;let fromHash=false;const base=()=>location.href.split('#')[0];
 function allLevels(){levels=EASY.map(r=>({...norm(r),lib:r,own:false,grp:'easy'})).concat(BUILTIN.map(l=>({...l,own:false,grp:'start'}))).concat(custom.map(l=>({...l,own:true})));if(temp)levels.push(temp)}
-function fillSelect(){const G={easy:'Easy classics from robozzle.com, easiest first',start:'Made for this game',own:'My levels',x:'Opened from the library',test:'Testing from the editor'};let h='',g0=null;
-  levels.forEach((l,i)=>{const g=l.grp||(l.own?'own':l.tmp?'test':'x');if(g!==g0){if(g0)h+='</optgroup>';h+=`<optgroup label="${G[g]}">`;g0=g}
+function fillSelect(){const G={easy:'Easy classics from robozzle.com, easiest first',start:'Made for this game',own:'My levels',x:'Opened from the library',test:'Testing from the editor',share:'Opened from a link'};let h='',g0=null;
+  levels.forEach((l,i)=>{const g=l.grp||(l.own?'own':l.tmp?'test':l.shared?'share':'x');if(g!==g0){if(g0)h+='</optgroup>';h+=`<optgroup label="${G[g]}">`;g0=g}
     h+=`<option value="${i}">${i+1}. ${esc(l.name)}${l.grp=='easy'&&l.lib.diff?' · '+l.lib.diff.toFixed(1)+'/5':''}${l.tmp?' (testing)':''}${l.lib&&!l.grp?' (#'+l.lib.id+')':''}${solved[key(l)]?' ✓':''}</option>`});
   $('lvsel').innerHTML=h+(g0?'</optgroup>':'');$('lvsel').value=idx}
 const paintBits=p=>p===true?7:(p|0);
 function norm(l){const h=l.board.length,w=Math.max(...l.board.map(r=>r.length));return{name:String(l.name||'Untitled'),board:l.board.map(r=>r.padEnd(w,'.').replace(/[^.rgbRGB]/g,'.')),robot:{x:+l.robot.x|0,y:+l.robot.y|0,d:(+l.robot.d|0)%4},funcs:(l.funcs||[5]).slice(0,5).map(n=>Math.max(0,Math.min(12,n|0))),paint:paintBits(l.paint)}}
-function load(i){stop();idx=Math.max(0,Math.min(levels.length-1,i));store.set('idx',idx);lv=levels[idx];
+function load(i){stop();if(!fromHash&&/^#(level|puzzle)-/.test(location.hash)){try{history.replaceState(null,'',base())}catch(e){}}fromHash=false;$('sharePanel').hidden=true;idx=Math.max(0,Math.min(levels.length-1,i));store.set('idx',idx);lv=levels[idx];
   const saved=progs[key(lv)];prog=lv.funcs.map((n,f)=>Array.from({length:n},(_,i)=>saved&&saved[f]&&saved[f][i]||null));sel={f:0,i:0};
   $('lvsel').value=idx;$('lvname').textContent=lv.name+(lv.lib&&lv.lib.diff?` · difficulty ${lv.lib.diff.toFixed(1)}/5`:'');rot=lv.robot.d*90;reset();renderProg();renderPal();renderInfo()}
 function reset(){stop();sim={b:lv.board.map(r=>r.split('')),x:lv.robot.x,y:lv.robot.y,d:lv.robot.d,stack:[{f:0,pc:0}],steps:0,st:'ready',hl:null};rot=lv.robot.d*90;msg('','');renderBoard();renderProg();renderStack()}
@@ -263,7 +270,7 @@ $('edNew').onclick=()=>{draft={name:'My level',board:Array.from({length:12},()=>
 $('edDel').onclick=()=>{if(!lv.own)return edMsg('Only your own levels can be deleted.');if($('edDel').dataset.arm!='1'){$('edDel').dataset.arm='1';$('edDel').textContent='Click again to delete';return}
   $('edDel').dataset.arm='';$('edDel').textContent='Delete my level';custom.splice(idx-NB,1);store.set('custom',custom);allLevels();idx=Math.min(idx,levels.length-1);fillSelect();setEditing(false)};
 $('edCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('edJson').value);edMsg('JSON copied.')}catch(e){$('edJson').select();edMsg('Select-all done — press Ctrl/Cmd+C to copy.')}};
-$('edImport').onclick=()=>{let d;try{d=JSON.parse($('edJson').value)}catch(e){return edMsg('That is not valid JSON.')}const arr=(Array.isArray(d)?d:[d]);let n=0,bad='';
+$('edImport').onclick=()=>{const lk=$('edJson').value.match(/#((?:level|puzzle)-[A-Za-z0-9_-]+)/);if(lk){setEditing(false);location.hash=lk[1];return}let d;try{d=JSON.parse($('edJson').value)}catch(e){return edMsg('That is not valid JSON.')}const arr=(Array.isArray(d)?d:[d]);let n=0,bad='';
   for(const x of arr){try{const l=norm(x),e=check(l);if(e){bad=e;continue}custom.push(l);n++}catch(e){bad='Missing board or robot.'}}
   store.set('custom',custom);allLevels();fillSelect();edMsg(n?`Imported ${n} level${n>1?'s':''}.${bad?' Some skipped: '+bad:''}`:'Nothing imported: '+bad)};
 addEventListener('keydown',e=>{if(editing||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;if(e.key=='r'){$('run').click()}else if(e.key=='s'){$('step').click()}});
@@ -305,8 +312,44 @@ $('libBtn').onclick=()=>openLib(!document.body.classList.contains('libopen'));$(
 $('q').oninput=filter;$('coll').onchange=filter;$('diff').onchange=filter;$('sort').onchange=filter;
 $('pgPrev').onclick=()=>{page--;renderLib();scrollTo(0,0)};$('pgNext').onclick=()=>{page++;renderLib();scrollTo(0,0)};
 $('libList').onclick=e=>{const b=e.target.closest('.li');if(!b)return;const r=rows[+b.dataset.i];temp={...norm(r),lib:r,own:false};store.set('libId',r.id);allLevels();fillSelect();openLib(false);load(levels.length-1)};
-allLevels();fillSelect();load(idx);
-if(location.hash=='#library')openLib(true);addEventListener('hashchange',()=>{if(location.hash=='#library')openLib(true)});
+allLevels();fillSelect();fromHash=/^#(level|puzzle)-/.test(location.hash);load(idx);
+/* ---------- share links ----------
+   #puzzle-27        a level from the robozzle.com library, by puzzle number
+   #level-z<data>    a whole level (and optionally a program): JSON, deflate-raw, base64url
+   #level-j<data>    same without compression, for browsers lacking CompressionStream */
+const b64u={enc:u8=>{let s='';for(const c of u8)s+=String.fromCharCode(c);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')},
+  dec:s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return Uint8Array.from(atob(s),c=>c.charCodeAt(0))}};
+async function pipe(u8,T){return new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(T)).arrayBuffer())}
+const progText=P=>P.map(r=>r.map(s=>s&&s.op?(s.c?s.c+':':'')+s.op:''));
+const progFrom=(P,funcs)=>funcs.map((n,f)=>Array.from({length:n},(_,i)=>{const t=(P[f]||[])[i];if(!t)return null;const[c,o]=t.includes(':')?t.split(':'):[null,t];return OPS[o]?{op:o,c:CN[c]?c:null}:null}));
+async function encodeLevel(l,P){const n=norm(l),o={n:n.name,b:n.board,r:[n.robot.x,n.robot.y,n.robot.d],f:n.funcs};if(n.paint)o.p=n.paint;if(l.lib&&l.lib.id)o.i=l.lib.id;if(P)o.g=progText(P);
+  const raw=new TextEncoder().encode(JSON.stringify(o));
+  if(typeof CompressionStream=='function'){try{return 'z'+b64u.enc(await pipe(raw,new CompressionStream('deflate-raw')))}catch(e){}}return 'j'+b64u.enc(raw)}
+async function decodeLevel(s){const u=b64u.dec(s.slice(1)),raw=s[0]=='z'?await pipe(u,new DecompressionStream('deflate-raw')):u,o=JSON.parse(new TextDecoder().decode(raw));
+  return{lvl:{name:o.n,board:o.b,robot:{x:o.r[0],y:o.r[1],d:o.r[2]},funcs:o.f,paint:o.p||0},id:o.i,prog:o.g}}
+async function shareLink(withProg){if(lv.lib&&lv.lib.id&&!withProg)return base()+'#puzzle-'+lv.lib.id;return base()+'#level-'+await encodeLevel(lv,withProg?prog:null)}
+async function updShare(){$('shareUrl').value='Making the link…';const u=await shareLink($('shareProg').checked);$('shareUrl').value=u;
+  $('shareNote').textContent=u.includes('#puzzle-')?'Short link: it names the robozzle.com puzzle number, and the game looks it up in its library.':`The whole level${$('shareProg').checked?' and your program are':' is'} packed into this ${u.length}-character link; nothing is stored anywhere.`}
+$('share').onclick=()=>{const p=$('sharePanel');p.hidden=!p.hidden;if(!p.hidden)updShare()};$('shareProg').onchange=updShare;
+$('shareCopy').onclick=async()=>{const b=$('shareCopy');try{await navigator.clipboard.writeText($('shareUrl').value);b.textContent='Copied'}catch(e){$('shareUrl').select();b.textContent='Press Ctrl/Cmd+C'}setTimeout(()=>b.textContent='Copy link',1800)};
+$('edLink').onclick=async()=>{const e=check(draft);if(e)return edMsg(e);const u=base()+'#level-'+await encodeLevel(draft,null);$('edJson').value=u;$('edJson').select();
+  try{await navigator.clipboard.writeText(u);edMsg('Share link copied. It is also in the box below.')}catch(x){edMsg('The share link is in the box below; copy it from there.')}};
+async function route(){const h=decodeURIComponent(location.hash.slice(1));
+  if(h=='library'){openLib(true);return}
+  let m=h.match(/^puzzle-(\d+)$/);
+  if(m){const id=+m[1],i=levels.findIndex(l=>l.grp=='easy'&&l.lib.id==id);openLib(false);
+    if(i>=0){fromHash=true;load(i);return}
+    msg(`Loading puzzle #${id}…`,'');await loadDB();const r=DB&&DB.find(l=>l.id==id);
+    if(!r){msg(`Puzzle #${id} is not in the library.`,'fail');return}
+    temp={...norm(r),lib:r,own:false};allLevels();fillSelect();fromHash=true;load(levels.length-1);return}
+  m=h.match(/^level-([zj][A-Za-z0-9_-]+)$/);
+  if(m){openLib(false);try{const d=await decodeLevel(m[1]),n=norm(d.lvl),e=check(n);if(e)throw e;
+      const r=d.id&&EASY.find(x=>x.id==d.id);
+      temp={...n,own:false,shared:true,...(r?{lib:r}:d.id?{lib:{id:d.id,name:n.name}}:{})};allLevels();fillSelect();fromHash=true;load(levels.length-1);
+      if(d.prog){prog=progFrom(d.prog,lv.funcs);renderProg();reset()}
+      msg(d.prog?'Opened from a link, with a program loaded. Press Run.':'Opened from a link. Good luck!','')}
+    catch(e){msg('This link looks damaged or incomplete, so the level could not be opened.','fail')}}}
+addEventListener('hashchange',route);route();
 }
 </script>
 </body></html>
