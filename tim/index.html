@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Rivet & Roll · Puzzle workshop</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#193c3e;background:#eeeadd;font:16px system-ui,sans-serif;--ink:#193c3e;--paper:#fffcf1;--yellow:#ffc74b;--teal:#08796e}button,select{font:inherit;color:inherit;cursor:pointer;font-weight:750;border:2px solid var(--ink);background:var(--paper);border-radius:10px;padding:10px 15px;box-shadow:0 3px var(--ink);touch-action:manipulation}button:hover:not(:disabled),select:hover{background:#ffedb7}button:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px var(--ink)}button:disabled{opacity:.45;cursor:default}header,main{max-width:1250px;margin:auto;padding:0 3%}header,.row,.bar,nav,.tools,.brand{display:flex;align-items:center;gap:12px}header,.row,.bar{justify-content:space-between}header{padding-top:23px;padding-bottom:23px}.brand{font-size:clamp(21px,3vw,32px);letter-spacing:-1.7px;font-weight:950;line-height:1}.brand b{color:#d55231}.brand svg{width:48px;transform:rotate(-12deg)}.box{background:var(--paper);border:2px solid var(--ink);border-radius:18px;box-shadow:0 5px var(--ink);overflow:hidden}.row{padding:20px 24px;border-bottom:2px solid var(--ink)}h1,h2,p{margin:0}h1{font-size:clamp(20px,2.4vw,30px);letter-spacing:-1px;line-height:1.2}p{line-height:1.5}small,h2{display:block;font-size:12px;letter-spacing:1.8px;font-weight:850;text-transform:uppercase}small{color:var(--teal);margin-bottom:4px}.play{background:var(--yellow);min-width:135px;font-size:19px;padding:13px 20px}.workshop{display:grid;grid-template-columns:minmax(0,1fr) 235px}.stage{position:relative;align-self:center}#board{display:block;width:100%;touch-action:none;cursor:crosshair}aside{border-left:2px solid var(--ink);padding:20px 16px;background:#f7f3e6;display:flex;flex-direction:column;gap:14px}#parts{display:grid;gap:11px}.part{display:flex;align-items:center;padding:6px;gap:8px;font-size:15px}.part canvas{width:68px;height:46px}.part span{margin-left:auto;background:#e3e8dd;padding:3px 7px;border-radius:6px}.part.selected{background:#ffe19a}.note{margin-top:auto;font-size:14px}.note p{margin-top:6px}#hint{background:none;border:0;padding:0;box-shadow:none;text-decoration:underline;color:var(--teal)}.bar{padding:13px 20px 16px;border-top:2px solid var(--ink);font-size:14px}.tools button{padding:7px 12px}.tools{gap:8px}#status{font-weight:650}footer{padding:20px 2px;color:#536564;font-size:13px;text-align:center}dialog{max-width:min(90vw,420px);border:2px solid var(--ink);border-radius:18px;padding:28px;background:var(--paper);color:inherit;box-shadow:0 6px var(--ink)}dialog::backdrop{background:#092b2db0}dialog p{margin:15px 0}dialog button{margin:6px 5px 0 0}#win{text-align:center}#win strong{font-size:52px;color:#d55231}select{max-width:37vw}main{padding-bottom:10px}
+@media(max-width:850px){.workshop{grid-template-columns:1fr}aside{border:0;border-top:2px solid;padding:12px;gap:10px}#parts{display:flex;flex-wrap:wrap;gap:8px}.part{font-size:13px}.part canvas{width:51px;height:34px}.note{margin:0}.note p{display:inline}h2{display:none}header,main{padding-left:2%;padding-right:2%}.row,.bar{padding:12px}.bar{flex-wrap:wrap}footer{display:none}header{padding-block:15px}nav{gap:6px}nav button,select{padding:8px;font-size:13px}.play{min-width:90px;padding:10px;font-size:16px}.brand svg{width:32px}.brand{gap:5px}.row p{font-size:13px}}
+@media(max-width:520px){.brand svg{display:none}.brand{font-size:19px}.bar{font-size:13px}.tools button{padding:6px 9px}.part{gap:4px}.row{gap:4px}#status{width:100%}}
+[hidden]{display:none!important}
+#access{color:var(--teal);font-weight:750;text-underline-offset:4px}
+#catalog .row{background:#ffefbd}
+#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));padding:18px;gap:16px}
+#cards article{display:flex;flex-direction:column;border:1px solid #bdc9bc;border-radius:12px;overflow:hidden}
+#cards canvas{width:100%;height:112px;object-fit:contain;background:radial-gradient(#ccd6c9 1px,transparent 1.5px) 0 0/16px 16px,#f5f3e8}
+#cards h3{margin:14px 15px 4px;font-size:19px}
+#cards p{font-size:14px;margin:0 15px 15px}
+#cards small{margin:auto 15px 14px;letter-spacing:.6px}
+@media(max-width:620px){header{flex-wrap:wrap}nav{order:3;width:100%}#levels{max-width:none;flex:1}#cards{padding:12px;gap:12px}}
+</style></head><body>
+<header><div class="brand"><svg viewBox="0 0 50 50" aria-hidden="true"><path d="M19 2H31L32 9L36 11L42 8L48 18L42 23V27L48 32L42 42L36 39L32 41L31 48H19L18 41L14 39L8 42L2 32L8 27V23L2 18L8 8L14 11L18 9Z" fill="#ffc74b" stroke="#193c3e" stroke-width="3"/><circle cx="25" cy="25" r="9" stroke="#193c3e" stroke-width="3" fill="#fffbed"/></svg><div>Rivet <b>&</b> Roll</div></div><a id="access" href="#accessories">Accessories</a><nav id="controls"><select id="levels" aria-label="Choose puzzle"></select><button id="help">Help</button></nav></header>
+<main id="catalog" hidden><section class="box"><div class="row"><div><small>Workshop reference</small><h1 tabindex="-1" id="catalogTitle">All accessories</h1><p>Choose Free build in the puzzle menu to try every accessory. These are original adaptations, not replicas. Vintage references: <a href="https://archive.org/details/TheEvenMoreIncredibleMachineManual" target="_blank" rel="noopener">Even More (1993)</a> · <a href="https://archive.org/details/Incredible_Machine_2_-_Manual" target="_blank" rel="noopener">TIM 2 (1994), pp. 39–50</a>.</p></div></div><div id="cards"></div></section></main>
+<main id="game"><section class="box"><div class="row"><div><small id="number"></small><h1 id="title"></h1><p id="goal"></p></div><button class="play" id="run">▶ Run</button></div>
+<div class="workshop"><div class="stage"><canvas width="1800" height="1080" id="board" aria-label="Puzzle board: move the parts to guide the ball into the cup"></canvas></div><aside><h2>Parts tray</h2><select id="palette" hidden aria-label="Free build accessory" style="width:100%;max-width:100%"></select><div id="parts"></div><div class="note"><button id="hint">✧ Show hint</button><p id="tip"></p></div></aside></div>
+<div class="bar"><span id="status" role="status"></span><div class="tools"><button id="flip">⇄ Flip</button><button id="remove">Remove</button><button id="undo">↶ Undo</button><button id="clear">Clear</button></div></div></section>
+<footer>Drag to build &nbsp; · &nbsp; R to flip &nbsp; · &nbsp; Delete to return a part &nbsp; · &nbsp; Space to run or stop</footer></main>
+<dialog id="guide"><h1>How to play</h1><p>Get the red ball into the striped cup from above. If you see gold stars, collect them all first.</p><p>Drag a part from the tray or select it and tap the board. Teal parts can move; dark rails are fixed. Use Flip to reverse directional parts. Open Accessories for the full guide or choose Free build in the puzzle menu to try every part.</p><p>Springs bounce the ball up. Fans blow sideways along the dashed lines. Belts carry the ball sideways. Cannons fire diagonally when landed on. Funnels drop it straight down.</p><p>Touch a balloon for a lift or a bumper for a sideways rebound. Each works once per run. Touch all purple switches to open a locked cup.</p><button class="play" onclick="this.parentNode.close()">Got it</button></dialog>
+<dialog id="win"><strong>★</strong><h1 id="won"></h1><p id="result"></p><button id="again">Keep building</button><button id="next" class="play">Next puzzle →</button></dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), board=$('board'),ctx=board.getContext('2d');
+const part=(t,x,y,d=1)=>({t,x,y,d}), dt=1/120;
+function step(b,parts){
+ if(b.lift){
+  const lift=b.lift;
+  b.rise=Math.min(90,b.rise+180*dt);b.y=lift.y-b.rise;
+  if(b.rise===90){b.lift=null;b.vx=270*lift.d;b.vy=-150}
+  return;
+ }
+ let ax=0;
+ for(const p of parts){
+  const ahead=(b.x-p.x)*p.d;
+  if(p.hit>0)p.hit-=dt;
+  if(p.t==='fan'&&Math.abs(b.y-p.y)<54&&ahead>0&&ahead<270)ax+=1500*p.d;
+  if(p.t==='vacuum'&&Math.abs(b.y-p.y)<75&&ahead>0&&ahead<240)ax-=1950*p.d;
+ }
+ b.vx=Math.max(-520,Math.min(520,b.vx+ax*dt));b.vy+=(b.reverse>0?-900:900)*dt;
+ if(b.reverse>0)b.reverse-=dt;
+ const ox=b.x,oy=b.y;b.x+=b.vx*dt;b.y+=b.vy*dt;
+ for(const p of parts){
+  const dx=b.x-p.x,dy=b.y-p.y;
+  if(p.t==='fan'||p.t==='vacuum'||p.t==='panel')continue;
+  if(p.t==='lift'){
+   if(!b.used.has(p)&&Math.abs(dx)<=36&&oy<=p.y&&b.y>=p.y){
+    b.used.add(p);b.lift=p;b.rise=0;b.x=p.x;b.y=p.y;b.vx=b.vy=0;return;
+   }
+   continue;
+  }
+  if(p.t==='wall'){
+   if(Math.abs(dy)<=74&&Math.abs(dx)<31&&Math.abs(ox-p.x)>=31){b.x=p.x+31*Math.sign(ox-p.x);b.vx*=-.82}
+   if(Math.abs(dx)<31&&oy<=p.y-75&&dy>=-75){b.y=p.y-75;b.vy=-.55*b.vy}
+   continue;
+  }
+  if(['light','glove','gear','gravity','rocket'].includes(p.t)){
+   if(!b.used.has(p)&&Math.hypot(dx,dy)<40){
+    b.used.add(p);
+    if(p.t==='light')for(const target of parts){
+     if(target.t==='panel'&&target.y===p.y&&(target.x-p.x)*p.d>0)b.used.add(target);
+    }
+    if(p.t==='glove'){b.vx=520*p.d;b.vy=-70;p.hit=.22}
+    if(p.t==='gear'){b.vx=280*p.d;b.vy=90;p.hit=.38}
+    if(p.t==='gravity')b.reverse=.8;
+    if(p.t==='rocket'){b.vx*=.85;b.vy=-610}
+   }
+   continue;
+  }
+  if(b.used.has(p)&&['trap','jack','bellows','seesaw'].includes(p.t))continue;
+  if(p.t==='switch'||p.t==='balloon'||p.t==='bumper'){
+   if(!b.used.has(p)&&Math.hypot(dx,dy)<(p.t==='bumper'?43:34)){
+    b.used.add(p);
+    if(p.t==='balloon'){b.vy=-560;b.vx*=.65}
+    if(p.t==='bumper'){b.vx=dx<0?-385:385;b.vy=-310}
+   }
+   continue;
+  }
+  const m=p.t==='ramp'?p.d/3:0,offset=15*Math.hypot(1,m);
+  const floor=p.y+dx*m-offset;
+  if(Math.abs(dx)>halfWidth(p.t)||oy>p.y+(ox-p.x)*m-offset+.001||b.y<floor)continue;
+  b.y=floor;
+  switch(p.t){
+   case 'trap': b.used.add(p);b.vx*=.25;b.vy=90;break;
+   case 'pipe': b.x=p.x;b.y=p.y;b.vx=330*p.d;b.vy=0;break;
+   case 'flipper': b.vx=455*p.d;b.vy=-390;p.hit=.2;break;
+   case 'seesaw': b.vx=dx<=0?260:-260;b.vy=-430;p.tilt=dx<=0?1:-1;b.used.add(p);break;
+   case 'jack': b.used.add(p);b.vx*=.4;b.vy=-490;break;
+   case 'bellows': b.used.add(p);b.vx=390*p.d;b.vy=-225;break;
+   case 'spring': b.vy=-690;p.hit=.18;break;
+   case 'belt': b.vx=420*p.d;b.vy=0;break;
+   case 'cannon': b.vx=360*p.d;b.vy=-510;p.hit=.18;break;
+   case 'funnel': b.x=p.x;b.y=p.y;b.vx=0;b.vy=140;break;
+   default: b.vx=(b.vx+m*b.vy)/(1+m*m);b.vy=b.vx*m;
+  }
+ }
+}
+function halfWidth(t){return ({spring:48,cannon:42,funnel:60,fan:36,balloon:32,bumper:30,trap:60,pipe:35,flipper:54,seesaw:84,jack:35,bellows:46,light:40,panel:40,wall:20,glove:45,gear:35,gravity:40,rocket:32,vacuum:42,switch:25,lift:77})[t]||92}
+function marble(x,y){return {x,y,vx:0,vy:0,used:new Set()}}
+// PUZZLES: title, release, cup, stars, fixed rails, suggested layout
+const R=(x,y,d)=>part('ramp',x,y,d),S=(x,y)=>part('spring',x,y),F=(x,y,d)=>part('fan',x,y,d),B=(x,y)=>part('bridge',x,y);
+const T=(x,y,d)=>part('belt',x,y,d),C=(x,y,d)=>part('cannon',x,y,d),U=(x,y)=>part('funnel',x,y),A=(x,y)=>part('balloon',x,y),P=(x,y)=>part('bumper',x,y),K=(x,y)=>part('switch',x,y);
+const vintage={
+ lift:['Lift','Drop into the bucket. The counterweight pulls the rope over the pulleys, lifting the ball three grid squares before tipping it out. Flip to aim. One combined assembly.'],
+ wall:['Brick wall','Reflect a sideways shot or bounce off the top.'],
+ bellows:['Bellows','Drop onto the bellows for a single sideways puff. Flip to aim.'],
+ gear:['Gear','Touch the spinning gear to feed the ball down and sideways once. Flip to reverse.'],
+ jack:['Jack-in-box','Land on the lid to pop up once. It takes most of the speed out of a sideways shot.'],
+ rocket:['Rocket','Touch it for a strong upward boost that preserves most sideways speed. Single use.'],
+ glove:['Glove','Contact triggers a single fast, nearly horizontal punch. Flip to aim.'],
+ seesaw:['Seesaw','Land left of the pivot to launch right, or right of it to launch left. Tips once.'],
+ pipe:['Elbow','Drop into the top of the curved pipe to exit sideways. Flip to change the exit.'],
+ vacuum:['Vacuum','Pull the ball toward the nozzle inside the dashed area. Flip to face the other way.'],
+ flipper:['Flipper','Land on the paddle for a low, fast arc. Flip to aim.'],
+ gravity:['Anti-grav','Touch the pad to reverse gravity for 0.8 seconds. The ball keeps its momentum.'],
+ trap:['Trapdoor','Slows the ball and swings open on the first landing. Later passes fall straight through.'],
+ light:['Flashlight','Touch to shine along this row. Flip it to point toward a solar panel.'],
+ panel:['Solar panel','Aim a triggered flashlight at this panel on the same row to unlock the cup.']
+};
+const puzzles=[
+ ['First roll',120,[480,450],[],[],[R(180,150)]],
+ ['Across the gap',120,[690,450],[[480,300]],[R(180,150)],[R(420,300)]],
+ ['Left luggage',780,[180,420],[[390,255]],[],[R(720,150,-1),B(450,270)]],
+ ['Switchback',120,[210,480],[[420,285],[300,330]],[R(180,150)],[R(420,300,-1)]],
+ ['High jump',120,[810,210],[[450,305],[660,85]],[R(180,150)],[S(420,360)]],
+ ['Tailwind',120,[600,450],[[200,230],[400,320]],[],[F(60,150),R(300,300)]],
+ ['Return to sender',120,[180,450],[[480,250],[540,90],[325,195]],[R(180,150)],[S(420,360),F(780,120,-1)]],
+ ['The slingshot',450,[510,420],[[290,340],[110,90],[375,220]],[],[F(510,150,-1),S(300,360),F(60,120)]],
+ ['Round trip',780,[720,450],[[450,305],[360,90],[575,195]],[],[R(720,150,-1),S(480,360),F(120,120)]],
+ ['Parcel express',120,[600,450],[[225,165],[425,225]],[],[T(180,180)],'The belt sets the speed. Move its end to change where the ball lands.'],
+ ['Moon shot',780,[300,450],[[775,315],[575,205]],[],[C(780,360,-1)],'Land on the cannon to launch diagonally. Flip it to fire left.'],
+ ['Dead drop',120,[510,450],[[340,180],[510,400]],[],[T(180,180),U(510,330)],'The funnel catches a moving ball and drops it straight down.'],
+ ['Lighter than air',120,[810,300],[[385,200],[620,80]],[],[T(180,180),A(480,270)],'Touch the balloon for a single upward boost. It also slows sideways motion.'],
+ ['Kickback',120,[90,420],[[450,250],[260,250]],[],[T(180,180),P(510,300)],'A bumper kicks the ball away from the side it touches. It fires once per run.'],
+ ['Under lock and key',780,[420,450],[[555,180],[380,300]],[K(245,60)],[T(720,180,-1),S(420,330),F(180,150)],'Touch the purple switch to open the cup. Use a fan to turn the ball around.'],
+ ['Basement delivery',120,[90,450],[[400,210],[510,405]],[K(300,295)],[T(180,180),U(510,330),C(510,450,-1)],'Catch the ball below the belt, then launch it back under the starting point.'],
+ ['Up and away',120,[60,150],[[320,175],[500,285]],[K(300,260)],[C(120,330),P(540,330),A(300,300)],'Fire right and bounce back. Save the balloon for the return trip.'],
+ ['High wire',120,[300,420],[[460,240],[620,80],[370,295]],[K(730,155)],[T(180,180),A(480,270),P(780,180)],'Put the bumper just beyond the switch.'],
+ ['Crossfire',120,[540,450],[[315,175],[550,355],[245,345]],[K(345,235)],[C(120,330),C(570,390,-1),U(240,300),T(270,390)],'Send the ball back with a second cannon. Catch it before it reaches the first one.'],
+ ['The silk route',120,[420,450],[[320,175],[530,280],[650,135],[670,315]],[K(750,260)],[C(120,330),A(540,330),U(750,210),T(720,330,-1)],'Lift the falling shot over the switch. A funnel can aim the drop.'],
+ ['The grand relay',120,[780,450],[[340,180],[620,80],[360,405],[560,295]],[K(730,155),K(365,290)],[T(180,180),A(480,270),P(780,180),U(360,330),C(360,450)],'Trip both switches. Turn back at the high one and drop through the low one.'],
+ ['Runway lights',210,[810,450],[[210,345],[420,235],[665,300]],[K(540,262)],[C(210,390),B(510,300)],'Fire across the board. Catch the descending shot on a bridge to extend its range.'],
+ ['Valley crossing',750,[180,450],[[640,180],[455,345],[320,190]],[],[R(690,180,-1),A(450,390)],'Let the ball fall well below the ramp before using the balloon.'],
+ ['Against the wind',450,[180,450],[[505,200],[560,280],[320,300]],[K(430,248)],[F(390,150),P(600,330)],'Push right at first. Put the bumper low enough to return below the wind.'],
+ ['Headwind',360,[90,180],[[190,230],[275,130]],[K(155,150)],[F(420,120,-1),C(180,270)],'Aim the cannon into the breeze. The same fan can redirect the ball twice.'],
+ ['Down the hatch',450,[300,450],[[600,165],[720,375],[410,335]],[K(545,300)],[R(510,150),U(720,330),C(720,450,-1)],'Leave space under the funnel for a shot back toward the left.'],
+ ['Thermal column',150,[480,470],[[350,115],[560,290],[705,90]],[K(660,215)],[T(210,120),S(600,360),F(780,180,-1)],'Start high. A spring near the right edge of the fall sends the ball up into a headwind.'],
+ ['Wind tunnel',450,[810,330],[[300,170],[435,350],[655,235]],[K(375,260)],[R(390,150,-1),F(60,180),C(450,390)],'Roll left into a rightward gust. Put the cannon below the starting point.'],
+ ['Mountain pass',720,[270,450],[[545,145],[420,250],[595,385],[370,370]],[K(530,295)],[R(660,120,-1),R(420,270),P(630,420)],'Face the slopes toward each other. Use the bumper to get back under the lower ramp.'],
+ ['Toll bridge',210,[330,450],[[420,235],[700,320],[330,385]],[K(610,265),K(390,295)],[C(210,390),B(510,300),P(750,330),U(330,330)],'Cross the bridge in both directions. Catch the return just off its left end.'],
+ ['Long way home',120,[90,360],[[270,165],[630,330],[750,115],[215,275]],[K(470,235),K(745,230)],[R(180,150),B(420,270),S(660,390),F(840,150,-1)],'Launch from the far side of the bridge and let the fan blow the ball back over it.'],
+ ['Second helping',180,[120,450],[[430,195],[540,380],[265,310],[175,385]],[K(370,265),K(465,345)],[T(240,180),U(540,330),C(540,450,-1),P(210,330)],'Feed the same cannon twice. The bumper sends the first shot back, then lets the second through.'],
+ ['Three lanes',660,[90,270],[[475,140],[300,255],[640,360],[210,130]],[K(425,210),K(490,270)],[T(600,150,-1),P(270,300),C(660,420,-1),A(330,300)],'Go left, right, then left again. Keep the balloon below the first two passes.'],
+ ['The figure eight',720,[270,460],[[625,300],[350,330],[205,175],[540,345]],[K(335,130),K(460,375)],[C(720,420,-1),A(330,360),P(150,180),U(540,300),T(540,390,-1)],'Shoot left over the funnel. Use the balloon and bumper to come back to it from above.'],
+ ['Over the rooftops',150,[810,450],[[330,180],[425,295],[200,280],[590,310],[810,355]],[K(300,260),K(720,160)],[R(210,150),P(480,330),C(180,330),A(600,360),U(810,270)],'Roll right, bounce left, then fire over the spent bumper. Save the balloon for the far side.'],
+ ['The six-part salute',450,[120,450],[[670,120],[780,330],[315,250],[560,310],[200,330]],[K(430,165),K(365,245),K(505,255)],[T(510,120),U(780,240),S(780,390),F(840,180,-1),P(270,330),C(600,360,-1)],'Drop onto a spring at the far right. Blow the ball left to a bumper, then catch the rebound with a left-facing cannon.'],
+ ['Brick bank',150,[330,450],[[245,230],[400,315]],[],[part('bellows',150,270),part('wall',450,270)],'Drop onto the bellows and bank the puffed ball off the brick wall.'],
+ ['Pop goes the parcel',750,[360,450],[[640,230],[540,350],[455,245]],[],[part('pipe',750,180,-1),part('jack',510,390)],'Flip the pipe left. Catch its falling shot on the jack-in-the-box.'],
+ ['Slow hatch',150,[330,450],[[220,165],[315,330]],[],[part('gear',150,150),part('trap',330,300)],'Feed the ball into the gear, then slow it at the hatch.'],
+ ['One-two punch',750,[150,450],[[620,185],[510,270],[315,315]],[],[part('seesaw',690,300),part('glove',540,300,-1)],'Land on the right end of the seesaw. Punch left on the way down.'],
+ ['Sky mail',150,[780,450],[[315,265],[550,120],[715,290]],[],[part('pipe',150,150),part('rocket',360,360)],'Send the ball right out of the elbow and touch the rocket just before the low point.'],
+ ['Dust collector',150,[360,450],[[190,230],[290,355]],[],[part('vacuum',330,210,-1)],'Face the vacuum left, toward the falling ball. Its pull reaches eight grid squares.'],
+ ['Power of light',150,[630,450],[[340,260],[525,330]],[],[part('light',150,150),part('panel',600,150),part('flipper',150,360)],'Point the flashlight at a solar panel on the same row. The flipper sends the ball to the cup.'],
+ ['Gravity holiday',150,[750,450],[[255,210],[400,340],[570,260]],[],[part('gear',150,150),part('gravity',300,240)],'Position the anti-gravity pad on the first descent. The ball needs time to change direction.'],
+ ['Counterweight',150,[540,450],[[195,165],[390,440],[470,385]],[],[part('gear',150,150),part('lift',390,480)],'Use the gear to approach the bucket from above. The pulley lifts the ball before tipping it to the right.']
+];
+const ink='#193c3e',teal='#078679',yellow='#ffc74b',red='#ed5934',white='#fffdf0',names={ramp:'Ramp',bridge:'Bridge',fan:'Fan',spring:'Spring',belt:'Belt',cannon:'Cannon',funnel:'Funnel',balloon:'Balloon',bumper:'Bumper',switch:'Switch',...Object.fromEntries(Object.entries(vintage).map(([t,[name]])=>[t,name]))};
+const reversible=['lift','ramp','fan','belt','cannon','light','vacuum','pipe','bellows','glove','gear','flipper'];
+const freeBuild=['Free build',150,[750,450],[],[],[],'Choose any accessory above. Select it and tap the board, or drag it into place.'];
+let index,start,cup,stars,fixed,answer,placed,historyStack,selected,tool,drag,ball,running,elapsed,path,hint,ghost,finished;
+let solved=[];try{solved=JSON.parse(localStorage.getItem('rivet-roll-v1')||'[]')}catch{}
+function rect(c,x,y,w,h,r,fill,line=ink,lw=3){c.beginPath();c.roundRect(x,y,w,h,r);paint(c,fill,line,lw)}
+function paint(c,f,l,w){if(f){c.fillStyle=f;c.fill()}if(l){c.strokeStyle=l;c.lineWidth=w;c.stroke()}}
+function circle(c,x,y,r,f,l=ink,w=3){c.beginPath();c.arc(x,y,r,0,Math.PI*2);paint(c,f,l,w)}
+function line(c,pts,color=ink,w=3){c.beginPath();for(let i=0;i<pts.length;i+=2)c.lineTo(pts[i],pts[i+1]);paint(c,null,color,w)}
+function drawPart(c,p,locked=false,icon=false){
+ c.save();c.translate(p.x,p.y);c.scale(p.d,1);c.lineCap='round';c.lineJoin='round';
+ const used=!icon&&ball?.used.has(p);
+ if(used&&['balloon','bumper','gravity','rocket','glove','gear'].includes(p.t)&&!p.hit)c.globalAlpha*=.25;
+ if(p.t==='lift'){
+  const rise=used?(ball.lift===p?ball.rise:90):0;
+  line(c,[-64,-104+rise,-64,-120,0,-120,0,-22-rise],'#a76938',4);
+  for(const x of [-54,-10]){circle(c,x,-110,11,yellow);circle(c,x,-110,4,ink,null)}
+  rect(c,-77,-102+rise,26,28,5,ink);line(c,[-71,-88+rise,-57,-88+rise],yellow,4);
+  c.translate(0,-rise);if(used&&ball.lift!==p)c.rotate(.68);
+  line(c,[-31,0,0,-22,31,0]);rect(c,-31,0,62,28,7,teal);rect(c,-35,-4,70,8,3,yellow);line(c,[39,0,48,0,42,-6],ink);
+ }else if(p.t==='wall'){
+  rect(c,-16,-60,32,120,3,'#da7750');for(let y=-60;y<60;y+=20){line(c,[-16,y,16,y]);if(y%40)line(c,[0,y,0,y+20])}
+ }else if(p.t==='bellows'){
+  if(used)c.scale(1,.43);rect(c,-42,4,80,31,9,'#dc8654');for(let y of [11,20,29])line(c,[-34,y,32,y],ink,2);rect(c,-46,0,92,8,3,yellow);rect(c,-46,33,92,8,3,yellow);rect(c,38,13,19,11,2,teal);line(c,[62,11,70,3],teal);line(c,[62,20,75,20],teal);
+ }else if(p.t==='gear'){
+  if(!icon&&running&&(!used||p.hit))c.rotate(elapsed*.04);
+  for(let i=0;i<10;i++){c.rotate(Math.PI/5);rect(c,-6,-36,12,16,2,teal)}circle(c,0,0,27,teal);circle(c,0,0,14,yellow);circle(c,0,0,5,ink);c.rotate(!icon&&running&&(!used||p.hit)?-elapsed*.04:0);line(c,[24,-33,46,-33,39,-40],ink,4);line(c,[46,-33,39,-26],ink,4);
+ }else if(p.t==='jack'){
+  rect(c,-31,0,62,40,6,teal);rect(c,-34,-3,68,10,3,yellow);circle(c,0,23,9,white);if(used){line(c,[0,0,-9,-6,9,-12,0,-19]);circle(c,0,-29,14,red);circle(c,-4,-31,2,ink,null);circle(c,4,-31,2,ink,null)}
+ }else if(p.t==='rocket'){
+  line(c,[-22,22,0,-5,22,22],red,10);rect(c,-13,-32,26,56,13,white);circle(c,0,-9,8,teal);line(c,[-5,27,0,37,5,27],yellow,5);
+ }else if(p.t==='glove'){
+  line(c,[-43,0,-35,-10,-28,10,-20,-10,-10,0]);if(p.hit)c.translate(22,0);rect(c,-19,-16,22,32,4,yellow);rect(c,-3,-26,40,49,14,red);rect(c,-9,4,26,19,9,red);
+ }else if(p.t==='seesaw'){
+  line(c,[-20,36,0,6,20,36,-20,36],ink,7);if(used)c.rotate(-p.tilt*.32);rect(c,-84,0,168,12,5,teal);circle(c,0,7,8,yellow);
+ }else if(p.t==='pipe'){
+  for(const [color,w] of [[ink,47],[teal,40]]){c.beginPath();c.moveTo(0,-16);c.quadraticCurveTo(0,13,29,13);c.lineWidth=w;c.strokeStyle=color;c.stroke()}
+  rect(c,-29,-29,58,12,3,yellow);rect(c,25,-14,11,54,3,yellow);line(c,[43,5,52,13,43,21]);
+ }else if(p.t==='vacuum'){
+  if(!icon){c.setLineDash([7,8]);for(let y of [-58,0,58])line(c,[48,y,240,y],'#689baf',2);c.setLineDash([]);for(let x of [90,150,210])line(c,[x+9,-9,x,0,x+9,9],teal)}
+  rect(c,-40,-25,54,50,14,teal);rect(c,10,-12,26,24,4,ink);rect(c,30,-27,12,54,5,yellow);for(let x of [-29,-19,-9])line(c,[x,-10,x,10],white);
+ }else if(p.t==='flipper'){
+  c.translate(-42,9);if(p.hit)c.rotate(-.48);rect(c,-12,-10,108,20,10,red);circle(c,0,0,14,yellow);line(c,[53,0,70,0,63,-5],white);
+ }else if(p.t==='gravity'){
+  rect(c,-37,-30,74,60,16,'#8554b7');for(let y of [-11,6])line(c,[-15,y+6,0,y-5,15,y+6],white,5);
+ }else if(p.t==='trap'){
+  for(let d of [-1,1]){c.save();c.translate(60*d,0);c.scale(-d,1);if(used)c.rotate(1.35);rect(c,0,0,59,14,3,'#c98752');circle(c,0,7,7,yellow);c.restore()}
+ }else if(p.t==='light'){
+  if(used)line(c,[25,0,p.d>0?900-p.x:p.x,0],'#ffca40aa',12);rect(c,-39,-13,51,26,6,teal);rect(c,6,-22,26,44,5,ink);rect(c,27,-20,9,40,3,yellow);rect(c,-24,-19,18,7,2,red);line(c,[43,-6,50,0,43,6]);
+ }else if(p.t==='panel'){
+  rect(c,-39,-26,78,52,6,used?teal:'#525194');for(let x of [-20,0,20])line(c,[x,-23,x,23],white,2);line(c,[-36,0,36,0],white,2);circle(c,0,0,10,used?yellow:ink);line(c,[-4,0,0,4,5,-4],white,2);
+ }else if(p.t==='switch'){
+  circle(c,0,0,23,white);circle(c,0,0,17,used?teal:'#8554b7',null);
+  if(used)line(c,[-9,0,-2,7,10,-7],white,4);
+  else{circle(c,-5,-3,5,null,white,3);line(c,[0,0,9,9,12,6],white,3)}
+ }else if(p.t==='belt'){
+  rect(c,-92,0,184,30,15,ink);for(let i=-76;i<=76;i+=38){circle(c,i,15,10,teal,white,2);line(c,[i-2,11,i+3,15,i-2,19],white,2)}
+  for(let x=-82;x<80;x+=20)rect(c,x+(running&&!icon?elapsed%10:0),0,8,4,1,yellow,null);
+  line(c,[-27,-14,27,-14,16,-23],teal,5);line(c,[27,-14,16,-5],teal,5);
+ }else if(p.t==='cannon'){
+  rect(c,-42,0,84,29,10,teal);c.save();c.rotate(.61);rect(c,-16,-42,32,58,8,ink);rect(c,-21,-44,42,12,3,p.hit>0?red:yellow);c.restore();
+  circle(c,0,10,18,yellow);circle(c,0,10,6,ink);line(c,[34,-31,44,-45,44,-36],red,4);line(c,[44,-45,35,-42],red,4);
+ }else if(p.t==='funnel'){
+  c.beginPath();c.moveTo(-56,4);for(let [x,y] of [[-15,34],[-15,49],[15,49],[15,34],[56,4]])c.lineTo(x,y);c.closePath();paint(c,teal,ink,3);rect(c,-60,-4,120,12,5,yellow);line(c,[0,15,0,33,-7,26],white,3);line(c,[0,33,7,26],white,3);
+ }else if(p.t==='balloon'){
+  line(c,[0,24,-4,34,3,43,0,49],ink,2);c.beginPath();c.ellipse(0,-4,24,30,0,0,7);paint(c,'#ef8292',ink,3);line(c,[-9,0,0,-11,9,0],white,4);line(c,[0,-10,0,12],white,4);rect(c,-5,25,10,5,2,red);
+ }else if(p.t==='bumper'){
+  circle(c,0,0,29,red);circle(c,0,0,19,yellow);for(let d of [-1,1])line(c,[d*5,-7,d*12,0,d*5,7],ink,4);
+ }else if(p.t==='fan'){
+  if(!icon){c.setLineDash([10,9]);for(let a of [-36,0,36])line(c,[38,a,265,a],'#54a99e',2);c.setLineDash([]);for(let a of [85,165,245])line(c,[a-8,-7,a,0,a-8,7],teal,3)}
+  circle(c,0,0,32,white);for(let i=0;i<4;i++){c.rotate(Math.PI/2);rect(c,-7,-26,14,24,7,teal,ink,2)}circle(c,0,0,7,yellow);line(c,[37,-9,46,0,37,9]);
+ }else if(p.t==='spring'){
+  const off=p.hit>0?10:0;for(let a of [-26,26])line(c,[a,10+off,a+10,15+off,a-10,24,a+10,29,a,35],ink,5);
+  rect(c,-46,32,92,12,4,teal);rect(c,-48,off,96,13,5,yellow);line(c,[-8,off-8,0,off-16,8,off-8]);
+ }else{
+  let w=p.t==='ramp'?190:180;if(p.t==='ramp')c.rotate(Math.atan(1/3));rect(c,-w/2,0,w,19,6,locked?'#456062':teal);line(c,[-w/2+8,4,w/2-8,4],locked?'#859594':'#67d8bd',2);
+  for(let x of [-w/2+11,w/2-11]){circle(c,x,10,4,locked?'#c4cdbe':yellow,ink,1.6);if(locked)line(c,[x-2,12,x+2,8],ink,1.4)}
+ }c.restore()
+}
+function star(x,y){let c=ctx;c.beginPath();for(let i=0;i<10;i++){let a=i*Math.PI/5-Math.PI/2,r=i%2?9:19;c.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r)}c.closePath();paint(c,yellow,ink,2.5)}
+function lockedCup(){
+ const required=answer.filter(p=>p.t==='panel').length;
+ return placed.filter(p=>p.t==='panel').length<required||[...fixed,...placed].some(p=>(p.t==='switch'||p.t==='panel')&&!ball?.used.has(p))
+}
+function draw(){const c=ctx;c.setTransform(2,0,0,2,0,0);c.fillStyle='#fffdf4';c.fillRect(0,0,900,540);c.lineCap='round';c.lineJoin='round';
+ for(let y=30;y<540;y+=30)for(let x=30;x<900;x+=30)circle(c,x,y,1.55,'#ced7cb',null);
+ for(let x of [17,883])for(let y of [17,523]){circle(c,x,y,6,'#e3e6d9','#aab9ae',2);line(c,[x-2,y+2,x+2,y-2],'#aab9ae',2)}
+ if(!running){c.setLineDash([5,7]);line(c,[start,80,start,109],'#c18361',2);c.setLineDash([]);line(c,[start-5,104,start,110,start+5,104],'#c18361',2)}
+ for(let p of fixed)drawPart(c,p,true);
+ if(hint&&!running){c.globalAlpha=.32;for(let p of answer)drawPart(c,p);c.globalAlpha=1}
+ for(let p of placed){if(p===selected&&!running){let w=halfWidth(p.t)+14,h=p.t==='wall'?73:55;c.setLineDash([7,5]);rect(c,p.x-w,p.y-h,w*2,h*2,10,'#ffca4222','#df9214',2);c.setLineDash([])}drawPart(c,p)}
+ if(ghost){c.globalAlpha=.55;drawPart(c,ghost);c.globalAlpha=1}
+ const [x,y]=cup;c.save();c.translate(x,y);rect(c,-40,2,80,52,10,teal);rect(c,-47,-5,94,14,5,yellow);for(let i=-32;i<40;i+=18)line(c,[i,-2,i-6,6],ink,4);line(c,[-12,26,0,37,12,26],white,5);
+ if(lockedCup()){rect(c,-49,-12,98,20,5,'#8554b7');rect(c,-10,16,20,20,9,null,white,4);rect(c,-15,24,30,19,4,white);circle(c,0,33,4,ink,null)}c.restore();
+ for(const s of stars)if(!s.got)star(s.x,s.y);
+ path.forEach(([x,y],i)=>circle(c,x,y,3,'#dc684980',null));
+ const b=ball||{x:start,y:60};circle(c,b.x,b.y,15,red);circle(c,b.x-5,b.y-6,4,'#ffcf9b',null);
+}
+for(const [t,name] of Object.entries(names))$('palette').add(new Option(name,t));
+$('palette').onchange=()=>{tool=part($('palette').value,0,0);selected=null;refresh('Tap the board to place the part.')};
+function menu(){ $('levels').replaceChildren(new Option('✦ Free build',-1),...puzzles.map(([name],i)=>new Option(`${solved.includes(i)?'✓ ':''}${i+1}. ${name}`,i)));$('levels').value=index }
+function lesson(){if(index===-1)return descriptions[$('palette').value]||freeBuild[6];return puzzles[index][6]||(index===0?'Place the ramp under the ball, then press Run.':'Need a nudge? Reveal a possible layout.')}
+function load(i){cancelAnimationFrame(frame);index=i;let [name,x,target,points,rails,solution]=i===-1?freeBuild:puzzles[i];start=x;cup=target;stars=points.map(([x,y])=>({x,y}));fixed=rails;answer=solution;placed=[];historyStack=[];hint=false;running=false;path=[];ball=selected=tool=drag=ghost=null;menu();$('palette').hidden=i!==-1;$('hint').hidden=i===-1;$('number').textContent=i===-1?'Unlimited parts':`Puzzle ${i+1} / ${puzzles.length}`;$('title').textContent=name;$('goal').textContent=i===-1?'Pick a part from the tray. Try to reach the cup any way you like.':answer.some(p=>p.t==='panel')?'Light the solar panel, collect all stars and land in the cup.':lockedCup()?'Hit every purple switch, collect all stars and land in the cup.':stars.length?'Collect every star and land in the cup.':'Guide the red ball into the striped cup.';$('hint').textContent='✧ Show hint';$('tip').textContent=lesson();refresh('Drag a part onto the board.')}
+function remaining(t){if(index===-1)return '∞';return answer.filter(p=>p.t===t).length-placed.filter(p=>p.t===t).length}
+function refresh(msg){if(msg)$('status').textContent=msg;$('run').textContent=running?'■ Stop':'▶ Run';$('parts').replaceChildren();
+ $('palette').disabled=running;if(index===-1)$('tip').textContent=lesson();
+ for(let t of index===-1?[$('palette').value]:new Set(answer.map(p=>p.t))){let el=document.createElement('button');el.className='part'+(tool?.t===t?' selected':'');el.disabled=running||!remaining(t);el.innerHTML=`<canvas width="204" height="138"></canvas>${names[t]}<span>${remaining(t)}</span>`;let c=el.firstChild.getContext('2d');c.translate(102,66);if(t==='lift')c.translate(0,36);let k=({lift:.8,switch:2,wall:.98,gear:1.5,glove:1.6,gravity:1.65,rocket:1.5,fan:1.72,spring:1.4,balloon:1.35,bumper:1.8,cannon:1.3,funnel:1.25})[t]||1;c.scale(k,k);drawPart(c,part(t,0,0),false,true);
+ el.onpointerdown=e=>{if(e.button!==0)return;selected=null;tool=part(t,0,0);drag={id:e.pointerId,newPart:true};refresh('Tap the board to place the '+names[t].toLowerCase()+'.')};el.onclick=e=>{if(!e.detail){tool=part(t,0,0);selected=null;refresh()}};$('parts').append(el)}
+ $('flip').disabled=running||!reversible.includes((selected||tool)?.t);$('remove').disabled=running||!selected;$('undo').disabled=running||!historyStack.length;$('clear').disabled=running||!placed.length;$('hint').disabled=running;draw()}
+function snapshot(){return placed.map(p=>({...p}))}function save(){historyStack.push(snapshot())}
+function point(e){let r=board.getBoundingClientRect();return [(e.clientX-r.left)*900/r.width,(e.clientY-r.top)*540/r.height]}
+function snap(p,x,y){let w=halfWidth(p.t)>80||p.t==='lift'?90:60;return {...p,x:Math.max(w,Math.min(900-w,30*Math.round(x/30))),y:Math.max(p.t==='lift'?150:60,Math.min(480,30*Math.round(y/30)))}}
+board.onpointerdown=e=>{if(running||e.button!==0)return;let [x,y]=point(e);if(tool){drop(x,y);return}
+ selected=placed.findLast(p=>{let dx=x-p.x,dy=y-p.y;if(p.t==='lift')return dx*p.d>=-80&&dx*p.d<=42&&dy>=-128&&dy<35;if(p.t==='wall')return Math.abs(dx)<29&&Math.abs(dy)<68;if(vintage[p.t]||p.t==='switch')return Math.abs(dx)<halfWidth(p.t)+9&&Math.abs(dy)<45;if(['fan','bumper','balloon'].includes(p.t))return Math.hypot(dx,dy)<45;if(['spring','cannon','funnel','belt'].includes(p.t))return Math.abs(dx)<halfWidth(p.t)+8&&dy>(p.t==='cannon'?-48:-25)&&dy<55;return Math.abs(dx)<99&&Math.abs(dy-10-(p.t==='ramp'?dx*p.d/3:0))<23})||null;
+ if(selected)drag={id:e.pointerId,dx:x-selected.x,dy:y-selected.y,before:snapshot()};refresh(selected?'Drag to move or use the controls below.':'Choose a part from the tray.')};
+function drop(x,y){save();selected=snap(tool,x,y);placed.push(selected);tool=ghost=null;refresh('Ready to test? Press Run.')}
+window.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;let [x,y]=point(e);if(drag.newPart)ghost=x>=0&&x<=900&&y>=0&&y<=540?snap(tool,x,y):null;else Object.assign(selected,snap(selected,x-drag.dx,y-drag.dy));draw()});
+function release(e){if(!drag||drag.id!==e.pointerId)return;let [x,y]=point(e),d=drag;drag=ghost=null;if(d.newPart){if(e.type==='pointerup'&&x>=0&&x<=900&&y>=0&&y<=540)drop(x,y);else draw()}else{if(JSON.stringify(d.before)!==JSON.stringify(placed))historyStack.push(d.before);refresh()}}
+window.addEventListener('pointerup',release);window.addEventListener('pointercancel',release);
+$('flip').onclick=()=>{if(selected)save();(selected||tool).d*=-1;refresh()};
+$('remove').onclick=()=>{save();placed=placed.filter(p=>p!==selected);selected=null;refresh('Part returned.')};
+$('clear').onclick=()=>{save();placed=[];selected=tool=null;refresh('Board cleared.')};
+$('undo').onclick=()=>{placed=historyStack.pop();selected=tool=null;refresh('Change undone.')};
+$('levels').onchange=e=>load(+e.target.value);$('help').onclick=()=>$('guide').showModal();
+$('hint').onclick=()=>{hint=!hint;$('hint').textContent=hint?'✧ Hide hint':'✧ Show hint';$('tip').textContent=hint?'Match the faded parts. Flip them if needed.':lesson();draw()};
+let frame,last,acc;
+function stop(msg){cancelAnimationFrame(frame);running=false;ball=null;for(let s of stars)s.got=false;for(let p of placed)p.hit=0;refresh(msg)}
+function win(){if(index===-1){stop('In the cup! Keep experimenting.');return}running=false;ball.x=cup[0];ball.y=cup[1]+27;draw();if(!solved.includes(index))solved.push(index);try{localStorage.setItem('rivet-roll-v1',JSON.stringify(solved))}catch{}menu();$('won').textContent='In the cup!';$('result').textContent=`${solved.length} of ${puzzles.length} puzzles solved.`;$('next').textContent=index===puzzles.length-1?'Back to start':'Next puzzle →';$('win').showModal()}
+$('again').onclick=()=>$('win').close();$('next').onclick=()=>{$('win').close();load((index+1)%puzzles.length)};$('win').onclose=()=>stop('Ready for another run.');
+function tick(now){acc+=Math.min(.06,(now-last)/1000);last=now;
+ while(acc>=dt){acc-=dt;elapsed++;let prev=ball.y;step(ball,[...fixed,...placed]);
+ if(elapsed%7===0)path.push([ball.x,ball.y]);for(let s of stars)if(Math.hypot(s.x-ball.x,s.y-ball.y)<31)s.got=true;
+ if(prev<cup[1]&&ball.y>=cup[1]&&Math.abs(ball.x-cup[0])<=37){if(lockedCup())stop('Cup locked! Trigger all switches and light all panels.');else if(stars.every(s=>s.got))win();else stop('Almost! Collect every star first.');return}
+ if(ball.y>560||ball.x<-20||ball.x>920||elapsed>1440){stop('Try adjusting a part along the dotted path.');return}}
+ draw();frame=requestAnimationFrame(tick)}
+$('run').onclick=()=>{if(running){stop('Stopped. Adjust your layout.');return}drag=selected=tool=ghost=null;running=true;ball=marble(start,60);elapsed=acc=0;last=performance.now();path=[];refresh('Testing the machine…');frame=requestAnimationFrame(tick)};
+window.onkeydown=e=>{if($('game').hidden||document.querySelector('dialog[open]')||e.target.tagName==='SELECT'||drag)return;const key=e.key.toLowerCase();let id=key==='r'?'flip':key==='delete'||key==='backspace'?'remove':key===' '?'run':null;if(id){e.preventDefault();if(!e.repeat)$(id).click()}};
+const descriptions={
+ ramp:'Roll downhill to gain speed. Flip to change direction. Dark ramps are bolted in place.',
+ bridge:'Carry the ball across a gap at its current sideways speed. A ball dropped straight down will stop here.',
+ spring:'Bounce the ball straight up without losing its sideways speed. Works again on every landing.',
+ fan:'Push the ball sideways inside the dashed lines. Flip to reverse the airflow.',
+ belt:'Carry the ball at a steady speed, even from a standstill. Flip to reverse the belt.',
+ cannon:'Land on top to launch the ball diagonally upward. Flip to fire the other way.',
+ funnel:'Catch a falling ball across the wide opening and drop it straight down through the center.',
+ balloon:'Give the ball a lift and slow its sideways motion. Pops after one use per run.',
+ bumper:'Kick the ball upward and away from the side it touches. Fires once per run.',
+ switch:'Touch to turn it green. Activate every switch to unlock the cup. Fixed in puzzles, movable in Free build.',
+ ...Object.fromEntries(Object.entries(vintage).map(([t,[,description]])=>[t,description]))
+};
+function buildCatalog(){
+ const titles={...names,lift:'Bucket, rope & pulley',belt:'Conveyor belt',jack:'Jack-in-the-box',glove:'Boxing glove',seesaw:'Seesaw / teeter-totter',pipe:'Curved pipe',flipper:'Pinball flipper',gravity:'Anti-gravity pad'};
+ const early=['wall','gear','bellows','seesaw','glove','rocket','light','jack','ramp','belt','cannon','balloon','bumper'];
+ const sequel=['lift','fan','spring','vacuum','flipper','gravity','panel','trap','pipe'];
+ for(const [t,title] of Object.entries(titles)){
+  const levels=puzzles.flatMap((p,i)=>p.slice(4,6).some(parts=>parts.some(item=>item.t===t))?[i+1]:[]);
+  const card=document.createElement('article');
+  const source=early.includes(t)?'Even More · 1993':sequel.includes(t)?'TIM 2 · 1994':'Workshop part';
+  card.innerHTML=`<canvas width="440" height="224" aria-hidden="true"></canvas><h3>${title}</h3><p>${descriptions[t]}</p><small>${source}<br>${levels.length===1?'Puzzle':'Puzzles'} ${levels.join(', ')}</small>`;
+  const c=card.firstChild.getContext('2d');
+  c.translate(220,({lift:170,spring:74,funnel:60,cannon:124,balloon:90})[t]||105);
+  const scale=t==='lift'?1.28:t==='wall'?1.6:halfWidth(t)>80?2:2.4;c.scale(scale,scale);
+  drawPart(c,part(t,0,0),false,true);
+  $('cards').append(card);
+ }
+}
+function showPage(){
+ const catalog=location.hash==='#accessories';
+ if(catalog&&running)stop('Run stopped. Your layout is ready.');
+ $('game').hidden=$('controls').hidden=catalog;
+ $('catalog').hidden=!catalog;
+ $('access').href=catalog?'#workshop':'#accessories';
+ $('access').textContent=catalog?'← Back to game':'Accessories';
+ document.title='Rivet & Roll · '+(catalog?'Accessories':'Puzzle workshop');
+ window.scrollTo(0,0);
+ if(catalog)$('catalogTitle').focus({preventScroll:true});
+}
+load(0);buildCatalog();showPage();
+window.addEventListener('hashchange',showPage);
+</script></body></html>
